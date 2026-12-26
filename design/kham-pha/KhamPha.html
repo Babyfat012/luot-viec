@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khám phá — Lướt Việc</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00E599',
+        'on-primary': '#002112',
+        'primary-container': '#005234',
+        'on-primary-container': '#BFFFD9',
+        'secondary': '#92D5AF',
+        'on-secondary': '#003822',
+        'secondary-container': '#0B5437',
+        'on-secondary-container': '#AEF1CA',
+        'tertiary': '#FCBA5B',
+        'on-tertiary': '#291800',
+        'tertiary-container': '#633F00',
+        'on-tertiary-container': '#FFDDB3',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0D1510',
+        'on-background': '#DBE5DC',
+        'surface': '#0D1510',
+        'surface-dim': '#08100B',
+        'surface-bright': '#323B35',
+        'surface-container-lowest': '#08100B',
+        'surface-container-low': '#151D18',
+        'surface-container': '#19221C',
+        'surface-container-high': '#232C26',
+        'surface-container-highest': '#2E3731',
+        'on-surface': '#DBE5DC',
+        'on-surface-variant': '#BACBBE',
+        'outline': '#849589',
+        'outline-variant': '#3B4A41',
+        'inverse-surface': '#DBE5DC',
+        'inverse-on-surface': '#151D18',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex flex-col gap-gutter-md">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Khám phá</h1>
+
+      <!-- Search Bar -->
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined text-on-surface-variant absolute left-gutter-lg pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" aria-label="Tìm kiếm việc làm" placeholder="Tìm vị trí, kỹ năng, công ty..." class="w-full pl-11 pr-gutter-lg py-gutter-md rounded-lg bg-surface-container border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:border-primary focus:ring-0">
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+        <button type="button" aria-pressed="true" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-sm">
+          <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check</span>
+          <span data-design-text-token="label-sm">Tất cả</span>
+        </button>
+        <button type="button" aria-pressed="false" class="shrink-0 inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm">
+          <span data-design-text-token="label-sm">Thực tập</span>
+        </button>
+        <button type="button" aria-pressed="false" class="shrink-0 inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm">
+          <span data-design-text-token="label-sm">Fresher</span>
+        </button>
+        <button type="button" aria-pressed="false" class="shrink-0 inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm">
+          <span data-design-text-token="label-sm">Python</span>
+        </button>
+        <button type="button" aria-pressed="false" class="shrink-0 inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm">
+          <span data-design-text-token="label-sm">TP.HCM</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin pb-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Collections -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bộ sưu tập chọn lọc</h2>
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <a href="../luot/Luot.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">school</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Nhận sinh viên năm cuối</h3>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">42 tin mở</p>
+            </div>
+          </a>
+
+          <a href="../luot/Luot.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">payments</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface text-balance">Có ghi lương</h3>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">118 tin rõ lương</p>
+            </div>
+          </a>
+
+          <a href="../luot/Luot.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-headline-md text-secondary" aria-hidden="true">laptop_mac</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Remote</h3>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">29 tin làm từ xa</p>
+            </div>
+          </a>
+
+          <a href="../luot/Luot.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-surface-container border border-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-headline-md text-tertiary" aria-hidden="true">schedule</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sắp hết hạn</h3>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">16 tin còn &lt;3 ngày</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Trending Skills Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Kỹ năng được tìm nhiều tuần này</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Từ 1.240 tin IT cho 0–2 năm kinh nghiệm</p>
+          </div>
+          <span class="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">trending_up</span>
+        </header>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">1. Python</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">+18% • 312 tin</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">2. SQL</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+14% • 284 tin</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">3. React</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">+11% • 240 tin</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">4. Docker</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">+9% • 176 tin</span>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav aria-label="Điều hướng chính" class="sticky bottom-0 z-30 bg-surface-container-low border-t border-outline-variant px-gutter-sm py-gutter-sm grid grid-cols-4 gap-gutter-xs">
+      <a href="../luot/Luot.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-lg text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bolt</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Lướt</span>
+      </a>
+      <a href="../kham-pha/KhamPha.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-lg bg-primary-container text-on-primary-container">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Khám phá</span>
+      </a>
+      <a href="../da-luu/DaLuu.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-lg text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bookmark</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Đã lưu</span>
+      </a>
+      <a href="../toi/Toi.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-lg text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Tôi</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding — Lướt Việc</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00E599',
+        'on-primary': '#002112',
+        'primary-container': '#005234',
+        'on-primary-container': '#BFFFD9',
+        'secondary': '#92D5AF',
+        'on-secondary': '#003822',
+        'secondary-container': '#0B5437',
+        'on-secondary-container': '#AEF1CA',
+        'tertiary': '#FCBA5B',
+        'on-tertiary': '#291800',
+        'tertiary-container': '#633F00',
+        'on-tertiary-container': '#FFDDB3',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0D1510',
+        'on-background': '#DBE5DC',
+        'surface': '#0D1510',
+        'surface-dim': '#08100B',
+        'surface-bright': '#323B35',
+        'surface-container-lowest': '#08100B',
+        'surface-container-low': '#151D18',
+        'surface-container': '#19221C',
+        'surface-container-high': '#232C26',
+        'surface-container-highest': '#2E3731',
+        'on-surface': '#DBE5DC',
+        'on-surface-variant': '#BACBBE',
+        'outline': '#849589',
+        'outline-variant': '#3B4A41',
+        'inverse-surface': '#DBE5DC',
+        'inverse-on-surface': '#151D18',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col justify-between px-page-margin py-gutter-xl gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lướt Việc</span>
+      </div>
+      <a href="../luot/Luot.html" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface px-gutter-sm py-gutter-xs">
+        Bỏ qua
+      </a>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-xs rounded-full bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">3 bước nhanh • Không cần CV</span>
+        </div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance mt-gutter-xs">
+          Chỉnh nhanh để lướt trúng việc
+        </h1>
+      </div>
+
+      <!-- Step 1 -->
+      <section class="flex flex-col gap-gutter-sm bg-surface-container rounded-lg border border-outline-variant p-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">1. Bạn đang tìm gì?</h2>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">1/3</span>
+        </div>
+        <div class="flex flex-wrap gap-gutter-sm" data-chip-group="role">
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary border border-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg">Thực tập</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary border border-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg">Fresher</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Junior</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Part-time</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Remote</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="flex flex-col gap-gutter-sm bg-surface-container rounded-lg border border-outline-variant p-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2. Bạn làm được gì?</h2>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">2/3</span>
+        </div>
+        <div class="flex flex-wrap gap-gutter-sm" data-chip-group="skills">
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary border border-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg">Python</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Java</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">React</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary border border-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg">SQL</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Docker</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary border border-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg">Machine Learning</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Data</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="flex flex-col gap-gutter-sm bg-surface-container rounded-lg border border-outline-variant p-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">3. Ở đâu?</h2>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">3/3</span>
+        </div>
+        <div class="flex flex-wrap gap-gutter-sm" data-chip-group="location">
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary border border-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg">TP.HCM</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Hà Nội</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span data-design-text-token="label-lg">Đà Nẵng</span>
+          </button>
+          <button type="button" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="true" class="chip-toggle inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary text-on-primary border border-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">check</span>
+            <span data-design-text-token="label-lg">Remote</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="flex flex-col gap-gutter-sm pt-gutter-sm">
+      <a href="../luot/Luot.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-lg rounded-lg bg-primary text-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-95">
+        <span data-design-text-token="label-lg">Bắt đầu lướt</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.chip-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const active = btn.getAttribute('aria-pressed') === 'true';
+        btn.setAttribute('aria-pressed', String(!active));
+        if (!active) {
+          btn.classList.remove('bg-surface-container-high', 'text-on-surface', 'border-outline-variant');
+          btn.classList.add('bg-primary', 'text-on-primary', 'border-primary');
+          const icon = document.createElement('span');
+          icon.className = 'material-symbols-outlined text-label-lg';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = 'check';
+          btn.prepend(icon);
+        } else {
+          btn.classList.remove('bg-primary', 'text-on-primary', 'border-primary');
+          btn.classList.add('bg-surface-container-high', 'text-on-surface', 'border-outline-variant');
+          const first = btn.querySelector('.material-symbols-outlined');
+          if (first) first.remove();
+        }
+      });
+    });
+  </script>
+
+
+</body></html>
