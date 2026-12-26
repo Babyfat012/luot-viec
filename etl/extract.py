@@ -1,14 +1,14 @@
-"""E: tải tin mới về tầng raw. Theo robots.txt, mỗi nguồn 1 request/2s, gặp 401/403/429/503 là dừng nguồn đó, không vượt chặn."""
+"""E: tải tin mới về tầng raw. Theo robots.txt, mỗi nguồn 1 request/2s (ITviec 5s), gặp 401/403/429/503 là dừng nguồn đó, không vượt chặn."""
 import fcntl
 import gzip
 import html
 import json
 import re
-import threading
 import time
 import urllib.error
 import urllib.request
 import urllib.robotparser
+from concurrent.futures import ThreadPoolExecutor
 
 from .db import DATA, connect, log, now
 from .sources import BOARDS, SITES, board, mask
@@ -80,7 +80,7 @@ def crawl(site, limit):
         for n, u in enumerate(todo, 1):
             if not rp.can_fetch(UA, u):
                 continue
-            time.sleep(DELAY)
+            time.sleep(s.get("delay", DELAY))
             d = None
             try:
                 d = s["parse"](get(u))
@@ -104,11 +104,12 @@ def crawl(site, limit):
     except (Blocked, OSError, ValueError) as e:
         note = f"DỪNG: {type(e).__name__}: {str(e)[:150]}"
     log(c, "extract", site, len(listed), good, bad, note)
+    return note == "xong"
 
 
 def crawl_boards():
     """Tin từ API công ty: mỗi lượt lấy lại hết vì ít. Công ty nào lỗi thì giữ nguyên tin cũ của công ty đó."""
-    c = connect()
+    c, ok = connect(), True
     for ats, co in BOARDS:
         site = f"ats:{co}"
         try:
@@ -118,16 +119,24 @@ def crawl_boards():
             log(c, "extract", site, len(rows), len(rows), 0, "xong")
         except (Blocked, OSError, ValueError, KeyError, TypeError) as e:
             log(c, "extract", site, 0, 0, 0, f"DỪNG: {type(e).__name__}: {str(e)[:120]}")
+            ok = False
+    return ok
 
 
 def run(sites=None, limit=10**9):
+    """Tải các nguồn song song. Trả về True nếu mọi nguồn đều chạy trọn; tin đã tải trước khi lỗi vẫn được giữ."""
     connect().close()
-    with open(DATA / "extract.lock", "w") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise SystemExit("đang có lượt extract khác chạy")
-        sites = sites or [*SITES, "ats"]
-        ts = [threading.Thread(target=crawl_boards) if s == "ats" else threading.Thread(target=crawl, args=(s, limit)) for s in sites]
-        [t.start() for t in ts]
-        [t.join() for t in ts]
+    sites = sites or [*SITES, "ats"]
+    if unknown := set(sites) - {*SITES, "ats"}:
+        raise SystemExit(f"không có nguồn: {', '.join(sorted(unknown))}")
+    locks = [open(DATA / f"extract-{s}.lock", "w") for s in sites]  # mỗi nguồn một khóa để các nguồn chạy ở tiến trình riêng được
+    try:
+        for s, f in zip(sites, locks):
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise SystemExit(f"{s}: đang có lượt extract khác chạy")
+        with ThreadPoolExecutor(len(sites)) as pool:
+            return all([f.result() for f in [pool.submit(crawl_boards) if s == "ats" else pool.submit(crawl, s, limit) for s in sites]])
+    finally:
+        [f.close() for f in locks]

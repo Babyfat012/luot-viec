@@ -6,6 +6,7 @@ import html
 import json
 import re
 import unicodedata
+from collections import Counter
 from datetime import datetime, timezone
 
 from .db import connect, log
@@ -13,7 +14,10 @@ from .sources import SITES
 
 USD_VND = 26_000  # chỉnh tay khi tỉ giá đổi nhiều
 COLS = "url site title company cities salary_min salary_max months_exp level skills industry posted expires text active dedupe_key".split()
-CITY = {"ho chi minh": "Hồ Chí Minh", "hcm": "Hồ Chí Minh", "saigon": "Hồ Chí Minh", "sai gon": "Hồ Chí Minh", "ha noi": "Hà Nội", "hanoi": "Hà Nội", "da nang": "Đà Nẵng"}
+PROVINCES = """An Giang,Bà Rịa - Vũng Tàu,Bạc Liêu,Bắc Giang,Bắc Kạn,Bắc Ninh,Bến Tre,Bình Dương,Bình Định,Bình Phước,Bình Thuận,Cà Mau,Cao Bằng,Cần Thơ,Đà Nẵng,Đắk Lắk,Đắk Nông,
+Điện Biên,Đồng Nai,Đồng Tháp,Gia Lai,Hà Giang,Hà Nam,Hà Nội,Hà Tĩnh,Hải Dương,Hải Phòng,Hậu Giang,Hòa Bình,Hồ Chí Minh,Hưng Yên,Khánh Hòa,Kiên Giang,Kon Tum,Lai Châu,Lạng Sơn,Lào Cai,
+Lâm Đồng,Long An,Nam Định,Nghệ An,Ninh Bình,Ninh Thuận,Phú Thọ,Phú Yên,Quảng Bình,Quảng Nam,Quảng Ngãi,Quảng Ninh,Quảng Trị,Sóc Trăng,Sơn La,Tây Ninh,Thái Bình,Thái Nguyên,Thanh Hóa,
+Thừa Thiên Huế,Tiền Giang,Trà Vinh,Tuyên Quang,Vĩnh Long,Vĩnh Phúc,Yên Bái""".replace("\n", "").split(",")
 
 
 def fold(s):
@@ -28,9 +32,14 @@ def text(h):
     return re.sub(r"\s*\n\s*", "\n", h).strip()
 
 
+CITY = {fold(p): p for p in PROVINCES} | {"hcm": "Hồ Chí Minh", "hcmc": "Hồ Chí Minh", "tphcm": "Hồ Chí Minh", "saigon": "Hồ Chí Minh", "sai gon": "Hồ Chí Minh", "hanoi": "Hà Nội", "danang": "Đà Nẵng",
+                                          "hue": "Thừa Thiên Huế", "vung tau": "Bà Rịa - Vũng Tàu", "ba ria": "Bà Rịa - Vũng Tàu", "dak lak": "Đắk Lắk", "dac lac": "Đắk Lắk"}
+
+
 def city(s):
-    f = fold(s)
-    return next((v for k, v in CITY.items() if k in f), (s or "").strip())
+    """Tên tỉnh theo danh sách 63 tỉnh thành (các nguồn vẫn dùng tên cũ). Không nhận ra ("Khác", "Vietnam") thì None."""
+    f = f" {fold(s)} "
+    return next((v for k, v in CITY.items() if f" {k} " in f), None) or ("Hồ Chí Minh" if re.search(r" quan \d", f) else None)
 
 
 def salary(lo, hi, cur, unit):
@@ -46,23 +55,44 @@ def salary(lo, hi, cur, unit):
     return (hi, lo) if lo and hi and lo > hi else (lo, hi)
 
 
+YEARS = re.compile(r"(?<![\d.,/])(\d{1,2})(?:[.,]\d)?\s*\+?\s*(?:(?:-|–|—|~|to|đến)\s*\d{1,2}\s*\+?\s*)?-?\s*(?:năm|years?|yrs)\b", re.I)
+EXP = re.compile(r"kinh nghiệm|experience", re.I)
+NOT_REQUIRED = re.compile(r"(?:công ty|đơn vị|company).{0,120}(?:đã có|với|hơn|with|over)\s+\d|ưu tiên|prefer|advantage|nice to have|a plus|lợi thế", re.I)
+
+
+def months_in(body):
+    """Số tháng kinh nghiệm đòi hỏi, đọc từ mô tả: dòng đầu tiên có số năm đứng gần chữ kinh nghiệm, lấy cận dưới."""
+    for line in body.split("\n"):
+        if NOT_REQUIRED.search(line):
+            continue
+        ys = [int(m[1]) for m in YEARS.finditer(line) if EXP.search(line[max(0, m.start() - 60):m.end() + 80])]
+        ys = [y for y in ys if y <= 15]  # "hơn 20 năm kinh nghiệm" là công ty tự giới thiệu
+        if ys:
+            return max(ys) * 12
+    return None
+
+
 def level(title, months, hint=""):
+    """Tin nhận nhiều cấp ("Middle/Senior") thì lấy cấp thấp nhất."""
     t = fold(title)
     has = lambda p: re.search(rf"\b(?:{p})\b", t)
     if has("intern|internship|thuc tap|thuc tap sinh|tts"):
         return "intern"
-    if has("fresher|trainee|moi tot nghiep"):
+    if has("fresher|trainee|moi tot nghiep|moi ra truong"):
         return "fresher"
-    t = re.sub(r"\b(product|project|account|community|content|campaign) manager\b", " ", t)  # tên nghề, không phải cấp quản lý
-    if has("manager|head|director|giam doc|truong phong|truong nhom|truong bo phan|pho phong|quan ly|lead|leader|cto|ceo|cfo"):
+    # Tên nghề, không phải cấp quản lý
+    t = re.sub(r"\b(product|project|program|account|community|content|campaign) manager\b|\bquan ly (du an|san pham)\b|\b(tro ly|thu ky|assistant to|secretary to)\b.*\b(giam doc|director|ceo)\b", " ", t)
+    if has("nhan vien|chuyen vien|ky su|chuyen gia"):
+        t = re.sub(r"\b(quan ly|giam sat)\b", " ", t)
+    if has("manager|head|director|giam doc|truong phong|truong nhom|truong bo phan|truong trung tam|truong ca|to truong|ke toan truong|pho phong|quan ly|giam sat|supervisor|chief|cto|ceo|cfo"):
         return "manager"
-    if has("senior|sr|principal|cao cap|chuyen gia"):
-        return "senior"
     if has("junior|jr"):
         return "junior"
     if has("middle|mid"):
         return "mid"
-    if re.search("truong phong|giam doc", fold(hint)):
+    if has("senior|sr|principal|cao cap|chuyen gia|architect|staff (software|engineer|data|machine)"):
+        return "senior"
+    if has("lead|leader") or re.search("truong phong|giam doc", fold(hint)):
         return "manager"
     if months is None:
         return "unknown"
@@ -109,6 +139,15 @@ def from_ats(d):
                 posted=d.get("posted"), expires=None, html=d["html"])
 
 
+ITVIEC_MONTHS = {37: 36, 61: 60}  # ITviec chỉ ghi mức 10/37/61, tức dưới 3 năm, từ 3 năm, từ 5 năm. Mức 10 không nói lên số cụ thể
+
+
+def itviec_order(body):
+    """Đưa phần quảng cáo "Top 3 Reasons To Join Us" xuống cuối để mở tin ra là thấy công việc."""
+    m = re.match(r"(Top 3 Reasons To Join Us\n?.*?)\nThe Job\n(.*)", body, re.S)
+    return f"{m[2]}\n{m[1]}" if m and m[1].strip() != "Top 3 Reasons To Join Us" else m[2] if m else body
+
+
 def normalize(url, site, closed, d, today):
     r = (from_ats if site.startswith("ats:") else from_vnw if site == "vietnamworks" else from_ld)(d)
     title, company, body = text(r["title"]), text(r["company"]), text(r["html"])
@@ -118,7 +157,14 @@ def normalize(url, site, closed, d, today):
         months = int(r["months"]) if r["months"] is not None else None
     except (TypeError, ValueError):
         months = None
-    cities = list(dict.fromkeys(city(x) for x in r["cities"] if x))
+    if site == "itviec":
+        body = itviec_order(body)
+        bucket = months
+        months = months_in(body)
+        months = ITVIEC_MONTHS.get(bucket) if months is None else months
+    elif months is None:
+        months = months_in(body)
+    cities = list(dict.fromkeys(filter(None, map(city, r["cities"]))))
     lo, hi = salary(*r["sal"])
     exp = day(r["expires"])
     co = re.sub(r"\b(cong ty|cp|co phan|tnhh|mtv|mot thanh vien|tap doan|chi nhanh|company|co ltd|ltd|jsc|corp|corporation|limited|joint stock|vietnam|viet nam|vn)\b", " ", fold(company))
@@ -131,6 +177,36 @@ def normalize(url, site, closed, d, today):
                 industry=js(r["industry"]), posted=day(r["posted"]), expires=exp, text=body, active=int(not closed and (not exp or exp >= today)), dedupe_key=key)
 
 
+WORD = re.compile(r"[\w+#][\w+#.&/-]*")
+VAGUE = {"giao tiếp", "communication", "kinh doanh", "giải quyết vấn đề", "nhân sự", "governance", "fresher accepted", "effective communication", "interpersonal skills", "it communication/translation"}
+
+
+def words(s):
+    return [w.rstrip("./-&") for w in WORD.findall(s.lower())]
+
+
+def vocabulary(rows):
+    """Kỹ năng mà ITviec, VietnamWorks đã gắn cho ít nhất 3 tin: {cụm từ: cách viết hay gặp nhất}."""
+    seen = {}
+    for r in rows:
+        for s in json.loads(r["skills"]):
+            seen.setdefault(tuple(words(s)), Counter())[s] += 1
+    return {k: n.most_common(1)[0][0] for k, n in seen.items() if k and len(k) <= 4 and n.total() >= 3 and " ".join(k) not in VAGUE}
+
+
+def find_skills(title, body, vocab, limit=12):
+    """Dò cụm từ có trong vocab. Từ 1-2 chữ cái (Go, R, AI, QA) chỉ nhận trong tên việc và phải đúng hoa thường."""
+    out = {}
+    for part, is_title in ((title, True), (body, False)):
+        ws, raw = words(part), set(WORD.findall(part))
+        for i in range(len(ws)):
+            for n in (4, 3, 2, 1):
+                s = vocab.get(tuple(ws[i:i + n]))
+                if s and (len(s) > 2 or (is_title and s in raw)):
+                    out.setdefault(s)
+    return list(out)[:limit]
+
+
 def run(c=None):
     c, today, rows, bad, why = c or connect(), datetime.now().date().isoformat(), [], 0, {}
     for r in c.execute("SELECT url,site,closed_at,payload FROM raw WHERE payload IS NOT NULL"):
@@ -139,6 +215,10 @@ def run(c=None):
         except (KeyError, TypeError, ValueError, AttributeError) as e:
             bad += 1
             why.setdefault(f"{type(e).__name__}: {str(e)[:60]}", r["url"])
+    vocab = vocabulary(rows)
+    for r in rows:
+        if r["skills"] == "[]":
+            r["skills"] = json.dumps(find_skills(r["title"], r["text"], vocab), ensure_ascii=False)
     if bad > 0.05 * (len(rows) + bad):
         log(c, "transform", "all", len(rows) + bad, len(rows), bad, f"DỪNG, hỏng quá 5%, giữ stg cũ: {why}"[:400])
         return False

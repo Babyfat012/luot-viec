@@ -1,6 +1,9 @@
+import fcntl
 import json
 import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from etl import db, extract, load, transform
 from etl.sources import json_ld, mask, vnw
@@ -22,6 +25,33 @@ class T(unittest.TestCase):
     def put(self, site, urls, payload):
         extract.sync(self.c, site, {u: "" for u in urls})
         self.c.executemany("UPDATE raw SET status='ok', payload=? WHERE url=?", [(extract.pack(payload), u) for u in urls])
+
+    def test_kinh_nghiem_va_cap_bac(self):
+        for body, want in [("Có từ 1–2 năm kinh nghiệm kế toán", 12), ("At least 8 years of experience, including 3 years in IT", 96), ("3+ years’ experience", 36),
+                           ("Hơn 20 năm kinh nghiệm trong ngành", None), ("12 ngày phép năm", None), ("Ưu tiên 2 năm kinh nghiệm", None),
+                           ("Công ty XYZ đã có 9 năm kinh nghiệm\n- Từ 1 năm kinh nghiệm", 12)]:
+            self.assertEqual(transform.months_in(body), want, body)
+        for title, want in [("Trợ Lý Giám Đốc Marketing", "mid"), ("Kế Toán Trưởng", "manager"), ("Middle/Senior Java", "mid"), ("Senior/Lead Backend", "senior"),
+                            ("Project Manager", "mid"), ("Sales Manager", "manager"), ("Nhân viên phòng quản lý sản xuất", "mid"), ("Staff Software Engineer", "senior")]:
+            self.assertEqual(transform.level(title, 24), want, title)
+
+    def test_noi_lam(self):
+        got = [transform.city(x) for x in ("VN - Ho Chi Minh City", "HCMC", "Quận 10", "Tỉnh Bến Tre", "Khác", "Vietnam")]
+        self.assertEqual(got, ["Hồ Chí Minh"] * 3 + ["Bến Tre", None, None])
+
+    def test_do_ky_nang(self):
+        vocab = transform.vocabulary([{"skills": json.dumps(["Go", "Machine Learning", "C++", "Giao tiếp"])}] * 3)
+        self.assertEqual(transform.find_skills("Go Developer", "Làm machine learning với C++.", vocab), ["Go", "Machine Learning", "C++"])
+        self.assertEqual(transform.find_skills("Thợ gỗ", "let's go, giao tiếp tốt", vocab), [])
+
+    def test_nguon_loi_thi_bao_loi(self):
+        with mock.patch.object(extract, "DATA", Path(self.d.name)), mock.patch.object(extract, "connect", lambda: db.connect(self.d.name + "/t.db")):
+            with mock.patch.object(extract, "get", side_effect=extract.Blocked("HTTP 503")):
+                self.assertFalse(extract.run(["itviec"]))
+            with open(Path(self.d.name) / "extract-jobsgo.lock", "w") as f:
+                fcntl.flock(f, fcntl.LOCK_EX)
+                with self.assertRaises(SystemExit):
+                    extract.run(["jobsgo"])
 
     def test_parse(self):
         self.assertEqual(json_ld(f'<script type="application/ld+json">{json.dumps(LD)}</script>')["title"], LD["title"])

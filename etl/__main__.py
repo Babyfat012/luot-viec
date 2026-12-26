@@ -24,11 +24,13 @@ p.add_argument("stage", choices=["run", "extract", "transform", "load", "report"
 p.add_argument("--sites", type=lambda s: s.split(","))
 p.add_argument("--limit", type=int, default=10**9)
 a = p.parse_args()
+ok = True
 if a.stage in ("run", "extract"):
-    extract.run(a.sites, a.limit)
+    ok = extract.run(a.sites, a.limit)  # một nguồn lỗi vẫn xử lý tiếp phần đã tải, rồi thoát mã 1 ở cuối
 if a.stage in ("run", "transform") and not transform.run():
     sys.exit(1)
 if a.stage in ("run", "load") and not load.run():
     sys.exit(1)
 if a.stage in ("run", "report"):
     report()
+sys.exit(0 if ok else 1)

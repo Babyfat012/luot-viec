@@ -48,11 +48,12 @@ def vnw(page):
     return out if out.get("jobTitle") else None
 
 
+# delay: số giây nghỉ trước mỗi trang, mặc định DELAY. ITviec từng trả 503 khi để 2 giây
 # refetch: lastmod của nguồn có đáng tin để tải lại tin đã sửa không (VietnamWorks ghi ngày hôm nay cho mọi tin)
 SITES = {
     "jobsgo": dict(robots="https://jobsgo.vn/robots.txt", sitemap="https://jobsgo.vn/sitemap-job.xml", pat="/viec-lam/", parse=json_ld, refetch=True),
     "vietnamworks": dict(robots="https://www.vietnamworks.com/robots.txt", sitemap="https://www.vietnamworks.com/sitemap/jobs.xml", pat="-jv", parse=vnw, refetch=False),
-    "itviec": dict(robots="https://itviec.com/robots.txt", sitemap="https://itviec.com/twinnings_jobs_desc_vn.xml", pat="/viec-lam-it/", parse=json_ld, refetch=False),
+    "itviec": dict(robots="https://itviec.com/robots.txt", sitemap="https://itviec.com/twinnings_jobs_desc_vn.xml", pat="/viec-lam-it/", parse=json_ld, refetch=False, delay=5.0),
 }
 
 # API công khai của hệ thống tuyển dụng công ty. ponytail: danh sách gõ tay, thêm dòng khi tìm được công ty mới
