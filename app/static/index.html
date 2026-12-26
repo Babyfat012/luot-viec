@@ -67,9 +67,9 @@ nav button { background: none; flex-direction: column; gap: 2px; padding: 4px; f
 .empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 24px } #deck .empty { position: absolute; inset: 0 } .empty .pic { width: 200px; height: 150px; border-radius: 28px; margin-bottom: 12px } .empty .main { margin-top: 12px }
 
 /* Nổi trên phần hình của thẻ, không che chữ và không chặn nút */
-#toast { position: fixed; z-index: 20; left: 50%; top: calc(68px + env(safe-area-inset-top, 0px)); width: min(416px, calc(100vw - 64px)); transform: translate(-50%, -16px); opacity: 0; visibility: hidden; transition: transform .25s var(--ease), opacity .2s, visibility .2s; background: #fff; border-radius: 24px; padding: 8px 8px 8px 20px; display: grid; gap: 4px; box-shadow: 0 8px 32px #16181633 }
+#toast { position: fixed; z-index: 20; left: 50%; top: calc(68px + env(safe-area-inset-top, 0px)); width: min(432px, calc(100vw - 56px)); transform: translate(-50%, -16px); opacity: 0; visibility: hidden; transition: transform .25s var(--ease), opacity .2s, visibility .2s; background: #fff; border-radius: 24px; padding: 8px 8px 8px 20px; display: grid; gap: 4px; box-shadow: 0 8px 32px #16181633 }
 #toast.on { transform: translate(-50%, 0); opacity: 1; visibility: visible } #toast > span { padding: 6px 12px 6px 0 }
-#toast .why { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -8px 0 -20px; padding: 0 20px 6px } #toast .why button { flex: none }
+#toast .why { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 8px 10px 0 } #toast .why button { flex: 1 0 auto; padding: 10px }
 #toast .link { color: var(--deep) }
 
 .page { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 24px; scrollbar-width: none } .page > * { flex: none } .page > .empty { flex: 1 }
@@ -163,7 +163,7 @@ const pic = f => { const i = el('img', 'pic'); i.src = `/f/${f}.webp`; i.alt = '
 const toggle = (list, x) => list.includes(x) ? list.filter(y => y !== x) : [...list, x]
 const LEVEL = {intern: 'Thực tập', fresher: 'Fresher', junior: 'Junior', mid: 'Middle', senior: 'Senior', manager: 'Quản lý'}
 const PLACES = ['Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Từ xa', 'Nơi khác']
-const REASON = {salary: 'Lương thấp', far: 'Xa quá', exp: 'Đòi kinh nghiệm cao', field: 'Không đúng ngành', expired: 'Tin hết hạn'}
+const REASON = {salary: 'Lương thấp', field: 'Không đúng ngành', far: 'Xa quá', exp: 'Đòi kinh nghiệm cao'}  // thứ tự này vừa hai hàng
 const STEPS = [['Đã lưu', ['save']], ['Đã nộp', ['applied']], ['Phỏng vấn', ['interview']], ['Kết quả', ['offer', 'rejected']]]
 const RESULT = {offer: 'Được nhận', rejected: 'Chưa phù hợp'}
 let later = []  // tin đã bấm "Tin sau" trong lần mở này
@@ -258,7 +258,7 @@ function act(kind, from) {
     const back = btn('link', undo, 'Hoàn tác')
     if (kind === 'save') toast(2500, el('div', 'row', el('span', 'b grow', 'Đã lưu'), back))
     else toast(5000, el('div', 'row', el('span', 'b grow', 'Sao bỏ qua?'), back), el('div', 'why', ...Object.entries(REASON).map(([k, t]) => btn('pill', () => {
-      say(k === 'expired' ? 'Đã ghi nhận.' : 'Hiểu rồi, sẽ bớt tin kiểu này.')
+      say('Hiểu rồi, sẽ bớt tin kiểu này.')
       sync('mark', {id: j.id, state: 'skip', reason: k, feed: true, first: queue[0]?.id}).catch(() => {})
     }, t))))
   }
