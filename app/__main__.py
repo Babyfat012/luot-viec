@@ -13,9 +13,10 @@ from urllib.parse import parse_qsl, urlsplit
 from etl.db import DATA
 
 from .core import App
+from .field import FIELDS
 
 STATIC = Path(__file__).with_name("static")
-FILES = {"/": ("index.html", "text/html"), "/manifest.json": ("manifest.json", "application/manifest+json"), "/icon-192.png": ("icon-192.png", "image/png"), "/icon-512.png": ("icon-512.png", "image/png")}
+FILES = {"/": ("index.html", "text/html"), "/manifest.json": ("manifest.json", "application/manifest+json"), "/icon-192.png": ("icon-192.png", "image/png"), "/icon-512.png": ("icon-512.png", "image/png")} | {f"/f/{k}.webp": (f"f/{k}.webp", "image/webp") for k in FIELDS}
 LOCK = threading.Lock()
 
 
@@ -45,11 +46,11 @@ def route(app, method, path, q, body):
         if path == "/api/job":
             return app.view(q.get("id", ""))
         if path == "/api/search":
-            return app.search(q.get("q", "")[:100], q.get("level", ""), q.get("city", ""), q.get("only", ""), max(0, int(q.get("offset", 0))))
+            return app.search(q.get("q", "")[:100], [x for x in q.get("levels", "").split(",") if x], [x for x in q.get("cities", "").split(",") if x], q.get("only", ""), "paid" in q, max(0, int(q.get("offset", 0))))
         return None
     done = {"/api/gu": lambda: app.set_gu(body), "/api/mute": lambda: app.mute(body["key"]), "/api/reset-taste": app.reset_taste, "/api/wipe": app.wipe,
             "/api/import": lambda: app.import_old(body.get("gu"), body.get("marks") or {}), "/api/feed": lambda: None,
-            "/api/mark": lambda: app.mark(body["id"], body["state"], body.get("reason"), body.get("note"))}.get(path)
+            "/api/mark": lambda: app.mark(body["id"], body["state"], body.get("reason"), body.get("note"), body.get("meet"))}.get(path)
     if not done:
         return None
     done()
@@ -92,7 +93,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", kind if kind.startswith("image/") else kind + "; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "max-age=86400" if kind.startswith("image/") else "no-store")
         self.end_headers()
         self.wfile.write(data)
 

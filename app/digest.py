@@ -1,4 +1,4 @@
-"""Cắt mô tả công việc thành các phần (làm gì, cần gì, được gì) và rút 3 ý ngắn cho thẻ. Chỉ dùng luật, không bịa thêm chữ."""
+"""Cắt mô tả công việc thành các phần (làm gì, cần gì, được gì), làm gọn tên việc và tên công ty."""
 import re
 
 HEADS = [
@@ -11,8 +11,6 @@ HEADS = [
 ]
 HEADS = [(k, re.compile(rf"(?:{p})", re.I)) for k, p in HEADS]
 MARK = re.compile(r"^[\u2460-\u2473\s\-–—•*+·●▪■◆✓✔➤►○o/\u200b\uf0b7]*(?:(?:\d{1,2}|[a-zA-Z]|[IVX]{1,4})[.)]\s+)?[\s\-–•*+]*(?=\S)")
-FLUFF = re.compile(r"\b(là (một |đơn vị|công ty|tập đoàn|thương hiệu)|thành lập|founded|is a (global|leading)|we are (a|one|the)|we're (a|one|the)|our (mission|company)|leading|hàng đầu|equal opportunity|trao đổi (thêm|cụ thể)|"
-                   r"<an>|địa (điểm|chỉ)|làm việc tại|báo cáo( trực tiếp)? cho|report(s|ing)? to|seeking|looking for|đang tìm|cần tuyển|join (us|our))\b|^(at \w+, we|today, we|join |life at |we['’]re |at the heart of)|forefront", re.I)
 
 
 def clean(line):
@@ -61,27 +59,3 @@ def nice_company(s):
 def split_long(line, limit=200):
     """Đoạn văn dài thì tách theo câu cho dễ lướt mắt."""
     return [line] if len(line) <= limit else [x.strip() for x in re.split(r"(?<=[.!?;])\s+(?=[A-ZÀ-ỸĐ])", line) if x.strip()]
-
-
-def shorten(s, n=120):
-    """Rút về một ý trọn vẹn: cắt ở ranh giới câu hoặc vế, chỉ thêm "…" khi không còn chỗ cắt nào."""
-    s = s.strip(" ;,.")
-    if len(s) <= n:
-        return s
-    cut = s[:n]
-    if (i := cut.rfind("(")) > n * 0.3 and ")" not in cut[i:]:  # đừng cắt giữa ngoặc
-        return cut[:i].rstrip(" ,;")
-    stop = max(cut.rfind(x) for x in (". ", "; ", ", ", " – ", " - ", ": "))
-    return cut[:stop].rstrip(" ,;:") if stop > n * 0.35 else cut[:cut.rfind(" ")].rstrip(" ,;") + "…"
-
-
-def gist(text, n=3):
-    """Các việc chính, lấy nguyên văn từ mô tả. Bỏ tiêu đề con, lời giới thiệu công ty; không đủ thì lấy phần yêu cầu."""
-    parts, whole, cut = dict(sections(text)), [], []
-    for s in parts.get("job", []) + parts.get("need", []):
-        if 25 <= len(s) <= 400 and not s.endswith(":") and not FLUFF.search(s) and not s.isupper():
-            s = shorten(s)
-            s = s[0].upper() + s[1:]
-            if len(s) >= 20 and s not in whole:
-                (cut if s.endswith("…") else whole).append(s)
-    return (whole + cut)[:n]  # ý trọn vẹn trước, ý bị cắt chỉ dùng khi thiếu

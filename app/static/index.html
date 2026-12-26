@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0D1510">
+<meta name="theme-color" content="#FAFAF7">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lướt Việc">
 <title>Lướt Việc</title>
 <link rel="manifest" href="/manifest.json">
@@ -13,166 +13,143 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
-:root { color-scheme: dark; --mint:#00E599; --bg:#0D1510; --low:#151D18; --card:#19221C; --high:#232C26; --text:#F0F5F1; --muted:#B4C3B8; --line:#2E3A33; --amber:#FCBA5B; --coral:#FF9C90; --ease: cubic-bezier(.2,.8,.2,1); --safe: env(safe-area-inset-bottom, 0px) }
+/* Theo design/v2. Chỉ 3 cỡ chữ: 24, 16, 14. Xanh đậm hơn bản vẽ một chút để chữ trắng đủ rõ */
+:root { color-scheme: light; --green:#00855A; --deep:#005C3B; --soft:#E3F3EC; --bg:#FAFAF7; --fill:#F0F0EA; --text:#161816; --muted:#626963; --red:#B3261E; --shadow: 0 6px 24px #1618160F; --ease: cubic-bezier(.2,.8,.2,1); --safe: env(safe-area-inset-bottom, 0px) }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 [hidden] { display: none !important }
 html { background: var(--bg) }
-body { color: var(--text); font: 16px/25px "Be Vietnam Pro", sans-serif; height: 100dvh; max-width: 480px; margin: auto; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none }
-h1, h2, h3, button, .btn, .b, .chip, .pay { font-family: "Be Vietnam Pro", sans-serif; font-weight: 600 }
-svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none }
-button, .btn { font-size: 14px; line-height: 20px; color: var(--text); background: var(--high); border: 0; border-radius: 16px; padding: 12px 16px; min-height: 44px; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .12s, background .12s }
-button:active, .btn:active { transform: scale(.94) }
-:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px }
-.main { background: var(--mint); color: #002112 }
-.muted { color: var(--muted); font-size: 14px; line-height: 20px }
-.amber { color: var(--amber) } .coral { color: var(--coral) } .mint { color: var(--mint) }
+body { background: var(--bg); color: var(--text); font: 16px/24px "Be Vietnam Pro", sans-serif; height: 100dvh; max-width: 480px; margin: auto; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none }
+h1, .h1 { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.3px; overflow-wrap: anywhere }
+h2, .b { font-size: 16px; line-height: 24px; font-weight: 700 }
+small, .s { font-size: 14px; line-height: 20px; font-weight: 500 }
+.muted { color: var(--muted) } .green { color: var(--deep) } .red { color: var(--red) }
 .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.row { display: flex; align-items: center; gap: 12px }
-.grow { flex: 1; min-width: 0 }
+.two { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.row { display: flex; align-items: center; gap: 12px } .grow { flex: 1; min-width: 0 }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none }
+button, .btn { font: 600 16px/24px "Be Vietnam Pro", sans-serif; color: var(--text); background: var(--fill); border: 0; border-radius: 99px; padding: 12px 24px; min-height: 48px; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .12s }
+button:active, .btn:active { transform: scale(.96) }
+#mini-title:focus { outline: 0 }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px }
+.main { background: var(--green); color: #fff; box-shadow: 0 6px 20px #00855A38 } .wide { width: 100%; min-height: 56px }
+.link { background: none; font-size: 14px; color: var(--muted); padding: 10px 12px; min-height: 44px }
+.round { width: 44px; min-height: 44px; padding: 0; background: #fff; box-shadow: var(--shadow); flex: none }
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--fill); border-radius: 99px; padding: 5px 12px; font-size: 14px; line-height: 20px; font-weight: 600; max-width: 100% }
+.chip svg { width: 14px; height: 14px; stroke-width: 3 } .chip.hit { background: var(--soft); color: var(--deep) }
+.pill { font-size: 14px; line-height: 20px; padding: 10px 16px; min-height: 44px } .pill[aria-pressed=true], .pill[aria-checked=true] { background: var(--soft); color: var(--deep) }
+.pic { object-fit: cover; display: block; background: var(--fill); flex: none }
 
-header { display: flex; align-items: center; gap: 10px; padding: 6px 20px; min-height: 48px; flex: none }
-header h1 { flex: 1; font-size: 22px; line-height: 30px; letter-spacing: -.3px }
+header { display: flex; align-items: center; gap: 12px; padding: 8px 24px; min-height: 60px; flex: none } header h1 { flex: 1 }
+header.feed h1 { font-size: 16px; font-weight: 600; letter-spacing: 0 }
+header button { background: none; padding: 0; width: 44px; min-height: 44px; margin-right: -10px }
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative }
-nav { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 12px calc(6px + var(--safe)); border-top: 1px solid var(--line) }
-nav button { background: none; flex-direction: column; gap: 2px; padding: 4px; font-size: 11px; line-height: 14px; color: var(--muted) }
-nav svg { font-size: 17px }
-nav [aria-current] { color: var(--mint) }
-nav [aria-current] svg { fill: color-mix(in srgb, var(--mint) 25%, transparent) }
+nav { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 12px calc(6px + var(--safe)) }
+nav button { background: none; flex-direction: column; gap: 2px; padding: 4px; font-size: 14px; line-height: 20px; color: var(--muted) } nav [aria-current] { color: var(--deep) }
 
-/* Chồng thẻ */
+/* Lướt */
 #feed { flex: 1; min-height: 0; display: flex; flex-direction: column }
-#deck { flex: 1; min-height: 0; position: relative; margin: 0 14px }
-.card { position: absolute; inset: 0; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; background: radial-gradient(120% 70% at 0 0, hsl(var(--h) 45% 24%), transparent 75%), var(--card); box-shadow: inset 0 0 0 1px #ffffff12; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; transition: transform .32s var(--ease), opacity .25s }
+#deck { flex: 1; min-height: 0; position: relative; margin: 0 24px 10px }
+.card { position: absolute; inset: 0; border-radius: 28px; display: flex; flex-direction: column; overflow: hidden; background: #fff; box-shadow: 0 8px 32px #1618161A; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; transition: transform .32s var(--ease), opacity .25s; transform-origin: 50% 100% }
 .card.drag { transition: none; cursor: grabbing }
-.card.under { transform: translateY(14px) scale(.94); opacity: .6; pointer-events: none }
+.card.under { transform: translateY(10px) scale(.94); pointer-events: none }
 .card.fly { transition: transform .3s ease-out, opacity .3s; pointer-events: none; z-index: 3 }
-.card h2 { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.3px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; flex: none }
-.pay { font-size: 27px; line-height: 32px; font-weight: 700; color: var(--mint); letter-spacing: -.5px }
-.pay small { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--muted) }
-.pay.none { font-size: 16px; line-height: 22px; color: var(--muted); letter-spacing: 0 }
-.ava { width: 46px; height: 46px; border-radius: 15px; flex: none; display: grid; place-items: center; font: 700 16px "Be Vietnam Pro", sans-serif; background: hsl(var(--h) 45% 32%); color: hsl(var(--h) 85% 88%) }
-.chips { display: flex; flex-wrap: wrap; gap: 6px }
-.card .chips { max-height: 62px; overflow: hidden; flex: none }
-.chip { display: inline-flex; align-items: center; gap: 4px; background: #ffffff10; border-radius: 99px; padding: 5px 12px; font-size: 13px; line-height: 18px }
-.chip svg { font-size: 10px; stroke-width: 3 }
-.chip.hit { background: #00E59926; color: #7DFFD0 }
-.gist { list-style: none; padding: 0; margin-top: 2px; display: grid; gap: 13px; align-content: start; flex: 1; min-height: 0; overflow: hidden; }
-.gist li { display: grid; grid-template-columns: 6px 1fr; gap: 11px; color: #E3EBE5 }
-.gist li::before { content: ""; width: 6px; height: 6px; border-radius: 9px; background: hsl(var(--h) 60% 65%); margin-top: 10px }
-.gist span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
-.more { flex: none; text-align: center; font: 600 12px/16px "Be Vietnam Pro", sans-serif; color: var(--muted) }
-.note { display: flex; gap: 8px; background: #FCBA5B1F; color: #FFD9A0; border-radius: 14px; padding: 9px 12px; font-size: 13px; line-height: 19px }
-.stamp { position: absolute; top: 34%; font: 700 30px/1 "Be Vietnam Pro", sans-serif; padding: 12px 18px; border-radius: 16px; border: 4px solid; opacity: 0; background: #0D1510CC; pointer-events: none }
-.stamp.save { left: 22px; color: var(--mint); transform: rotate(-12deg) } .stamp.skip { right: 22px; color: var(--coral); transform: rotate(12deg) } .stamp.next { left: 50%; top: 60%; color: var(--text); transform: translateX(-50%) }
-#dock { flex: none; display: flex; justify-content: center; align-items: center; gap: 18px; padding: 12px 0 }
-#dock button { border-radius: 99px; padding: 0; width: 48px; height: 48px; font-size: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted) }
-#dock .big { width: 64px; height: 64px; font-size: 21px }
-#dock #skip { color: var(--coral) }
-#dock #save { background: var(--mint); color: #002112; box-shadow: 0 6px 24px #00E59940 }
-#dock button:disabled { opacity: .3 }
-.ghost { position: absolute; inset: 0; border-radius: 28px; background: var(--card); animation: pulse 1.2s infinite alternate }
-@keyframes pulse { to { opacity: .45 } }
-.center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; padding: 30px }
+.card .pic { width: 100%; flex: 1; min-height: 0; pointer-events: none }
+.card .txt { flex: none; padding: 20px 24px 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px }
+.pay { font-size: 24px; line-height: 32px; font-weight: 700; color: var(--green); letter-spacing: -.3px } .pay.none { font-size: 16px; line-height: 24px; font-weight: 400; color: var(--muted); letter-spacing: 0 }
+.stamp { position: absolute; top: 24px; font: 700 24px/1 "Be Vietnam Pro", sans-serif; padding: 12px 16px; border-radius: 8px; border: 4px solid; opacity: 0; background: #fff; pointer-events: none }
+.stamp.save { left: 24px; color: var(--green); transform: rotate(-8deg) } .stamp.skip { right: 24px; color: var(--red); transform: rotate(8deg) } .stamp.next { left: 50%; transform: translateX(-50%) }
+#dock { flex: none; display: flex; justify-content: center; align-items: center; gap: 24px; padding: 12px 0 8px }
+#dock button { padding: 0; width: 56px; height: 56px; background: #fff; box-shadow: var(--shadow) } #dock #save { width: 72px; height: 72px; background: var(--green); color: #fff; box-shadow: 0 8px 24px #00855A45 }
+#dock button:disabled { opacity: .4 }
+.ghost { position: absolute; inset: 0; border-radius: 28px; background: linear-gradient(#EFEFE9 58%, #fff 0); animation: pulse 1s infinite alternate }
+@keyframes pulse { to { opacity: .5 } }
+.empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 24px } #deck .empty { position: absolute; inset: 0 } .empty .pic { width: 200px; height: 150px; border-radius: 28px; margin-bottom: 12px } .empty .main { margin-top: 12px }
 
-/* Thông báo nổi, không đẩy bố cục */
-#toast { position: fixed; z-index: 20; left: 50%; bottom: calc(156px + var(--safe)); width: min(452px, calc(100vw - 28px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: transform .25s var(--ease), opacity .2s; background: #2E3931F5; border-radius: 20px; padding: 10px 10px 10px 16px; display: grid; gap: 8px; box-shadow: 0 10px 40px #0009 }
-#toast.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto }
-#toast .why { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -10px 0 -16px; padding: 0 10px 0 16px }
-#toast button { min-height: 38px; padding: 6px 14px; border-radius: 99px; font-size: 13px; flex: none; background: #ffffff17 }
-#toast .undo { color: var(--mint) }
+/* Nổi trên phần hình của thẻ, không che chữ và không chặn nút */
+#toast { position: fixed; z-index: 20; left: 50%; top: calc(68px + env(safe-area-inset-top, 0px)); width: min(416px, calc(100vw - 64px)); transform: translate(-50%, -16px); opacity: 0; visibility: hidden; transition: transform .25s var(--ease), opacity .2s, visibility .2s; background: #fff; border-radius: 24px; padding: 8px 8px 8px 20px; display: grid; gap: 4px; box-shadow: 0 8px 32px #16181633 }
+#toast.on { transform: translate(-50%, 0); opacity: 1; visibility: visible } #toast > span { padding: 6px 12px 6px 0 }
+#toast .why { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -8px 0 -20px; padding: 0 20px 6px } #toast .why button { flex: none }
+#toast .link { color: var(--deep) }
 
-.page { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 20px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
-.page > * { flex: none }
-.list { display: grid; gap: 10px }
-.box { background: var(--card); border-radius: 22px; padding: 18px; display: grid; gap: 12px }
-.box h2 { font-size: 17px; line-height: 24px } .part h2 { font-size: 20px; line-height: 28px; color: var(--c, inherit) }
-.job { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; align-items: start; justify-content: stretch; text-align: left; border-radius: 22px; padding: 14px; background: var(--card) }
-.job .t { font-size: 16px; line-height: 23px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
-.job p { font-weight: 500; font-size: 14px; line-height: 21px }
-.sets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
-.sets button { flex-direction: column; align-items: flex-start; gap: 8px; border-radius: 22px; background: radial-gradient(130% 120% at 0 0, hsl(var(--h) 45% 26%), transparent 80%), var(--card); padding: 16px; text-align: left; line-height: 19px }
-.sets svg { font-size: 17px; color: hsl(var(--h) 75% 72%) }
-.sets [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--mint) }
-.seg { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border-radius: 16px; padding: 4px }
-.seg button { background: none; padding: 6px 2px; font-size: 12px; border-radius: 12px; color: var(--muted); flex-direction: column; gap: 0; line-height: 17px; min-height: 48px }
-.seg b { font-size: 16px; line-height: 19px }
-.seg [aria-pressed=true] { background: var(--high); color: var(--mint) }
-.pick { border-radius: 99px; padding: 8px 15px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
-.pick[aria-pressed=true] { background: var(--mint); color: #002112; box-shadow: none }
-input, select, textarea { font: 16px/22px "Be Vietnam Pro", sans-serif; /* dưới 16px thì iPhone tự phóng to khi gõ */ color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; min-width: 0; width: 100%; min-height: 48px }
-.search { position: relative } .search svg { position: absolute; left: 15px; top: 14px; color: var(--muted); font-size: 15px } .search input { padding-left: 44px }
+.page { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 24px; scrollbar-width: none } .page > * { flex: none } .page > .empty { flex: 1 }
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
+.box { background: #fff; border-radius: 28px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; box-shadow: var(--shadow) }
+.job { display: flex; align-items: center; background: #fff; border-radius: 28px; box-shadow: var(--shadow) }
+.job .go { flex: 1; min-width: 0; background: none; text-align: left; padding: 16px; gap: 16px; border-radius: 28px } .job .pic { width: 64px; height: 48px; border-radius: 16px } .job .go > div { flex: 1; min-width: 0; font-weight: 500 }
+.job .edit { background: none; width: 48px; padding: 0; margin-right: 8px; color: var(--muted); flex: none }
+.sets { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+.sets button { flex-direction: column; align-items: stretch; gap: 0; padding: 0; background: #fff; border-radius: 28px; overflow: hidden; text-align: left; box-shadow: var(--shadow) } .sets .pic { width: 100%; height: 92px } .sets span { padding: 12px 16px 14px }
+input, textarea { font: 16px/24px "Be Vietnam Pro", sans-serif; /* dưới 16px thì iPhone tự phóng to khi gõ */ color: var(--text); background: var(--fill); border: 0; border-radius: 20px; padding: 12px 16px; min-width: 0; width: 100%; min-height: 48px; -webkit-appearance: none; appearance: none } ::placeholder { color: var(--muted); opacity: 1 }
+textarea { resize: none; display: block }
+.search { position: relative } .search svg { position: absolute; left: 16px; top: 12px; color: var(--muted); pointer-events: none } .search input { background: #fff; box-shadow: var(--shadow); border-radius: 99px; padding-left: 48px }
+.seg { display: grid; grid-template-columns: repeat(4, auto); background: var(--fill); border-radius: 99px; padding: 4px } .seg button { background: none; padding: 6px 4px; font-size: 14px; line-height: 20px; min-height: 44px } .seg [aria-pressed=true] { background: #fff; box-shadow: var(--shadow) }
+.soon { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 12px -24px 0; padding: 0 24px 4px } .soon button { flex: none; width: 88px; background: none; flex-direction: column; gap: 0; padding: 0; border-radius: 16px; font-size: 14px; line-height: 20px } .soon .pic { width: 64px; height: 64px; border-radius: 99px; margin-bottom: 8px } .soon span { width: 100% }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px } .stats div { background: #fff; border-radius: 28px; box-shadow: var(--shadow); padding: 14px 4px; text-align: center }
+.idea { background: var(--fill); border-radius: 16px; padding: 4px 4px 4px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px } .idea button { width: 44px; min-height: 44px; padding: 0; color: var(--muted) } .idea svg { width: 16px }
 
 /* Tấm trượt */
-dialog { width: 100%; max-width: 480px; height: calc(100dvh - 28px); max-height: none; margin: auto auto 0; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--bg); color: var(--text); box-shadow: 0 0 0 1px var(--line); overflow: hidden; overscroll-behavior: contain }
-dialog[open] { display: flex; flex-direction: column; animation: up .34s var(--ease) }
-dialog::backdrop { background: #000A; animation: fade .25s }
+dialog { width: 100%; max-width: 480px; max-height: none; margin: auto auto 0; padding: 0; border: 0; background: var(--bg); color: var(--text); overflow: hidden; overscroll-behavior: contain }
+dialog[open] { display: flex; flex-direction: column; animation: up .32s var(--ease) } dialog::backdrop { background: #16181666; animation: fade .25s }
 @keyframes up { from { transform: translateY(100%) } } @keyframes fade { from { opacity: 0 } }
-.grip { flex: none; display: flex; align-items: center; padding: 6px 10px 6px 58px; touch-action: none; cursor: grab }
-.grip i { width: 40px; height: 5px; border-radius: 9px; background: #ffffff30; margin: auto }
-.grip button { background: var(--high); border-radius: 99px; padding: 0; width: 44px; font-size: 13px }
-.sheet { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 20px 24px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
-.sheet > * { flex: none }
-.sheet > h1 { font-size: 25px; line-height: 34px; letter-spacing: -.5px; overflow-wrap: anywhere }
-.part { display: grid; gap: 14px; padding-top: 6px } .part ul { padding: 0; list-style: none; display: grid; gap: 14px }
-.part li { display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere; color: #E3EBE5 }
-.part li::before { content: ""; width: 6px; height: 6px; border-radius: 9px; background: var(--c); margin-top: 10px }
-.part li.sub { display: block; font: 600 16px/24px "Be Vietnam Pro", sans-serif; color: var(--text); margin-top: 4px } .part li.sub::before { display: none }
-summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted) }
-.bar { flex: none; display: flex; gap: 10px; padding: 12px 20px calc(12px + var(--safe)); border-top: 1px solid var(--line) }
-.bar .main { flex: 1; min-height: 52px; font-size: 16px } .bar .icon { width: 52px; min-height: 52px; padding: 0; font-size: 18px }
-.bar .on { color: var(--mint) } .bar .on svg { fill: currentColor }
-@media (max-height: 720px) { .card { padding: 17px; gap: 10px } .card h2 { font-size: 21px; line-height: 28px; -webkit-line-clamp: 2 } .pay { font-size: 23px; line-height: 28px } #dock { padding: 9px 0 } #dock .big { width: 58px; height: 58px } #toast { bottom: calc(142px + var(--safe)) } }
+.full { height: 100dvh } #dlg { height: calc(100dvh - 12px); border-radius: 28px 28px 0 0 } #mini { background: #fff; border-radius: 28px 28px 0 0; max-height: calc(100dvh - 40px) }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none }
+.grip { flex: none; height: 24px; display: grid; place-items: center; touch-action: none; cursor: grab } .grip::before { content: ""; width: 40px; height: 4px; border-radius: 9px; background: #16181626 }
+#dlg .grip { position: absolute; z-index: 2; inset: 0 72px auto 0; height: 60px; place-items: start center; padding: 10px 0 0 72px } #d-close { position: absolute; z-index: 2; top: 16px; right: 16px }
+#detail > .pic { width: 100%; height: 220px } #detail > .txt { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px }
+#detail ul { list-style: none; padding: 0; display: grid; gap: 12px } #detail li { display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere } #detail li::before { content: ""; width: 6px; height: 6px; border-radius: 9px; background: var(--green); margin-top: 9px } #detail li.sub { display: block; font-weight: 600 } #detail li.sub::before { display: none }
+summary { cursor: pointer; font-weight: 700; min-height: 24px } details[open] summary { margin-bottom: 12px }
+.warn { background: #FBF0DC; color: #6B4700; border-radius: 16px; padding: 12px 16px }
+.bar { flex: none; display: flex; gap: 12px; padding: 12px 24px calc(16px + var(--safe)) } .bar .main { flex: 1; min-height: 56px } .bar .round { width: 56px; min-height: 56px } .bar .on { color: var(--green) } .bar .on svg { fill: currentColor }
+#mini .scroll { padding: 8px 24px calc(20px + var(--safe)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start }
+#mini .danger { background: var(--red); color: #fff }
+.switch { width: 100%; background: none; padding: 0; justify-content: space-between } .switch i { width: 52px; height: 32px; border-radius: 99px; background: #C9CCC6; padding: 4px; transition: background .15s } .switch i::before { content: ""; display: block; width: 24px; height: 24px; border-radius: 99px; background: #fff; transition: transform .15s } .switch[aria-checked=true] i { background: var(--green) } .switch[aria-checked=true] i::before { transform: translateX(20px) }
+
+/* Chọn gu */
+#gu-dlg .top { flex: none; padding: 12px 24px 0 } #gu-dlg .top .row { min-height: 48px; justify-content: space-between } #gu-dlg .top .link { margin: 0 -12px 0 auto }
+.prog { height: 6px; border-radius: 9px; background: var(--fill); margin: 8px 0 16px; overflow: hidden } .prog i { display: block; height: 100%; background: var(--green); border-radius: 9px; transition: width .3s var(--ease) }
+#gu-dlg .scroll { padding: 20px 24px; display: grid; gap: 16px; align-content: start }
+.pick { background: #fff; box-shadow: var(--shadow); font-weight: 500 } .pick[aria-pressed=true] { background: var(--soft); color: var(--deep); font-weight: 600 }
+.opt { width: 100%; justify-content: space-between; min-height: 56px } .opt svg { visibility: hidden } .opt[aria-pressed=true] svg { visibility: visible }
+@media (max-height: 720px) { header { min-height: 52px; padding: 4px 24px } .card .txt { padding: 16px 20px 18px; gap: 4px } .card .chips { margin-top: 4px } #dock { padding: 8px 0 4px } #dock #save { width: 64px; height: 64px } }
 @media (prefers-reduced-motion: reduce) { *, *::before, ::backdrop { animation: none !important; transition: none !important } }
 </style>
 </head>
 <body>
 <svg hidden>
-  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
-  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/></symbol>
-  <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
-  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
-  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 6 6L20 6"/></symbol>
-  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.1"/></symbol>
-  <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 5h11v11M19 5 5 19"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
-  <symbol id="i-cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></symbol>
-  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v10h14V10"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="9" y="4" width="11" height="15" rx="2" transform="rotate(10 14 12)"/><path d="M6 8 3.5 9l3 10"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-5 8-5s8 1 8 5z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L19 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h3L19 8l-3-3L5 16z"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
 </svg>
-<header><h1 id="title">Lướt Việc</h1><span id="count" class="muted" role="status"></span><button id="open-gu" class="pick" aria-label="Chỉnh gu"></button></header>
+<header><h1 id="title">Lướt Việc</h1><button id="open-gu" aria-label="Chỉnh gu"></button></header>
 <main>
   <div id="feed">
     <div id="deck" aria-live="polite"><div class="ghost"></div></div>
-    <div id="dock"><button id="undo" aria-label="Hoàn tác" disabled></button><button id="skip" class="big" aria-label="Bỏ qua"></button><button id="save" class="big" aria-label="Lưu"></button><button id="next" aria-label="Tin sau"></button></div>
+    <div id="dock"><button id="skip" aria-label="Bỏ qua"></button><button id="save" aria-label="Lưu"></button><button id="next" aria-label="Tin sau"></button></div>
   </div>
   <div id="p-explore" class="page" hidden>
-    <div class="search" id="search"><input id="q" type="search" enterkeyhint="search" aria-label="Tìm việc" placeholder="Vị trí, kỹ năng, công ty…" maxlength="100"></div>
-    <div class="row"><select id="f-level" aria-label="Cấp bậc"><option value="">Mọi cấp bậc</option></select><select id="f-city" aria-label="Nơi làm"><option value="">Mọi nơi</option></select></div>
+    <div class="row"><button id="ex-back" class="round" aria-label="Quay lại" hidden></button><div class="search grow" id="search"><input id="q" type="search" enterkeyhint="search" aria-label="Tìm việc" placeholder="Tìm việc, kỹ năng, công ty" maxlength="100"></div></div>
     <div id="sets" class="sets"></div>
-    <div id="hot" class="box"></div>
-    <p id="found" class="muted" role="status"></p>
+    <div class="row" id="found-row"><h2 id="found" class="grow" role="status"></h2><button id="open-filter" class="pill"></button></div>
     <div id="results" class="list"></div>
     <button id="load-more" hidden>Xem thêm</button>
   </div>
-  <div id="p-saved" class="page" hidden><div id="s-tabs" class="seg"></div><div id="s-list" class="list"></div></div>
+  <div id="p-saved" class="page" hidden></div>
   <div id="p-me" class="page" hidden></div>
 </main>
-<nav aria-label="Điều hướng chính"><button id="tab-feed" data-i="bolt">Lướt</button><button id="tab-explore" data-i="compass">Khám phá</button><button id="tab-saved" data-i="save">Đã lưu</button><button id="tab-me" data-i="user">Tôi</button></nav>
-<dialog id="dlg" aria-label="Chi tiết việc làm"><div class="grip"><i></i><button aria-label="Đóng"></button></div><div id="detail" class="sheet"></div>
-  <div class="bar"><button id="d-save" class="icon" aria-label="Lưu"></button><a id="apply" class="btn main" target="_blank" rel="noopener noreferrer">Ứng tuyển</a></div></dialog>
-<dialog id="gu-dlg" aria-label="Chỉnh gu"><div class="grip"><i></i><button aria-label="Đóng"></button></div><div class="sheet">
-  <h1>Chỉnh nhanh để lướt trúng việc</h1>
-  <div class="part"><h2>Bạn làm được gì?</h2><div id="g-skills" class="chips"></div>
-  <form id="add" class="row"><input id="add-in" aria-label="Thêm kỹ năng khác" placeholder="Kỹ năng khác, ví dụ FastAPI" maxlength="40"><button>Thêm</button></form></div>
-  <div class="part"><h2>Cấp bậc nào?</h2><div id="g-levels" class="chips"></div></div>
-  <div class="part"><h2>Ở đâu?</h2><div id="g-cities" class="chips"></div></div>
-  <p class="muted">Không chọn cấp bậc hoặc nơi làm nghĩa là lấy hết. Tin không ghi rõ vẫn hiện.</p>
-</div><div class="bar"><button id="gu-done" class="main">Bắt đầu lướt</button></div></dialog>
+<nav aria-label="Điều hướng chính"><button id="tab-feed">Lướt</button><button id="tab-explore">Khám phá</button><button id="tab-saved">Đã lưu</button><button id="tab-me">Tôi</button></nav>
+<dialog id="dlg" aria-label="Chi tiết việc làm"><div class="grip"></div><button class="round" id="d-close" aria-label="Đóng"></button><div id="detail" class="scroll"></div>
+  <div class="bar"><button id="d-save" class="round"></button><button id="apply" class="main">Ứng tuyển</button></div></dialog>
+<dialog id="gu-dlg" class="full" aria-label="Chọn gu"></dialog>
+<dialog id="mini" aria-labelledby="mini-title"><div class="grip"></div><div class="scroll"></div></dialog>
 <div id="toast" role="status"></div>
 <script>
 const $ = id => document.getElementById(id)
@@ -181,29 +158,31 @@ const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (c
 const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS(s.namespaceURI, 'use'); u.setAttribute('href', '#i-' + n); s.setAttribute('aria-hidden', 'true'); s.append(u); return s }
 const btn = (cls, on, ...kids) => { const b = el('button', cls, ...kids); b.type = 'button'; b.onclick = on; return b }
 const press = (b, on) => { b.setAttribute('aria-pressed', !!on); return b }
+const name = (b, text) => { b.setAttribute('aria-label', text); return b }
+const pic = f => { const i = el('img', 'pic'); i.src = `/f/${f}.webp`; i.alt = ''; i.draggable = false; return i }
+const toggle = (list, x) => list.includes(x) ? list.filter(y => y !== x) : [...list, x]
 const LEVEL = {intern: 'Thực tập', fresher: 'Fresher', junior: 'Junior', mid: 'Middle', senior: 'Senior', manager: 'Quản lý'}
+const PLACES = ['Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Từ xa', 'Nơi khác']
 const REASON = {salary: 'Lương thấp', far: 'Xa quá', exp: 'Đòi kinh nghiệm cao', field: 'Không đúng ngành', expired: 'Tin hết hạn'}
-const STATE = {save: 'Đã lưu', applied: 'Đã nộp', interview: 'Phỏng vấn', offer: 'Đậu', rejected: 'Trượt'}
+const STEPS = [['Đã lưu', ['save']], ['Đã nộp', ['applied']], ['Phỏng vấn', ['interview']], ['Kết quả', ['offer', 'rejected']]]
+const RESULT = {offer: 'Được nhận', rejected: 'Chưa phù hợp'}
 let later = []  // tin đã bấm "Tin sau" trong lần mở này
-let queue = [], total = 0, open = 0, loaded = false, tab = 'feed', last = null, me = null, gu = null, savedTab = 0, found = 0, searchNo = 0, only = '', openJob = null
+let queue = [], total = 0, open = 0, loaded = false, tab = 'feed', last = null, me = null, savedTab = 0, openJob = null
 
 const days = d => Math.round((new Date(d + 'T00:00') - new Date().setHours(0, 0, 0, 0)) / 864e5)
-const ago = d => { const n = -days(d); return n <= 0 ? 'Hôm nay' : n === 1 ? 'Hôm qua' : `${n} ngày trước` }
+const ago = d => { const n = -days(d); return n <= 0 ? 'hôm nay' : n === 1 ? 'hôm qua' : `${n} ngày trước` }
 const left = d => { const n = days(d); return n < 0 ? 'Đã hết hạn' : n === 0 ? 'Hạn chót hôm nay' : `Còn ${n} ngày` }
 const num = n => n.toLocaleString('vi-VN', {maximumFractionDigits: 1})
 const pay = ({salary_min: a, salary_max: b}) => a && b ? (a === b ? num(a / 1e6) : `${num(a / 1e6)} – ${num(b / 1e6)}`) + ' triệu' : a ? `Từ ${num(a / 1e6)} triệu` : b ? `Đến ${num(b / 1e6)} triệu` : ''
 const exp = m => m == null ? null : m === 0 ? 'Không cần kinh nghiệm' : m < 12 ? `${m} tháng kinh nghiệm` : `${num(m / 12)} năm kinh nghiệm`
-const hue = s => [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 360, 7)
-const FILLER = /^(công|ty|cổ|phần|tnhh|cp|mtv|một|thành|viên|tập|đoàn|chi|nhánh|the|company|co\.?,?|ltd\.?|jsc|-)$/i
-const initials = s => { const w = s.split(/\s+/).filter(x => /[\p{L}\p{N}]/u.test(x)), k = w.filter(x => !FILLER.test(x)); return (k.length ? k : w).slice(0, 2).map(x => x.match(/[\p{L}\p{N}]/u)[0]).join('').toUpperCase() }
-const avatar = j => { const a = el('div', 'ava', initials(j.company)); a.style.setProperty('--h', hue(j.company)); a.setAttribute('aria-hidden', 'true'); return a }
-const place = j => (j.cities.slice(0, 2).join(', ') + (j.cities.length > 2 ? ` +${j.cities.length - 2}` : '') || 'Không ghi nơi làm') + (j.remote ? ' · Remote' : '')
-const payEl = j => pay(j) ? el('p', 'pay', pay(j), el('small', '', ' /tháng')) : el('p', 'pay none', 'Không ghi lương')
+const place = j => (j.cities[0] || (j.remote ? '' : 'Chưa ghi nơi làm')) + (j.cities.length > 1 ? ` +${j.cities.length - 1}` : '') + (j.remote ? (j.cities.length ? ', từ xa' : 'Từ xa') : '')
+const payEl = j => el('p', pay(j) ? 'pay' : 'pay none', pay(j) || 'Chưa ghi lương')
+const meetText = m => { const d = new Date(m), n = days(m.slice(0, 10)); return `Phỏng vấn ${n === 0 ? 'hôm nay' : n === 1 ? 'ngày mai' : d.getDay() ? 'thứ ' + (d.getDay() + 1) : 'chủ nhật'}${n < 0 || n > 6 ? ` ${d.getDate()}/${d.getMonth() + 1}` : ''}, ${m.slice(11, 16)}` }
 
 let toastTimer
-function toast(ms, ...kids) { $('toast').replaceChildren(...kids); $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms) }
+function toast(ms, ...kids) { ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append($('toast')); $('toast').replaceChildren(...kids); $('toast').offsetWidth; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms) }  // phải nằm trong dialog đang mở mới nổi lên trên được
 function hideToast() { $('toast').classList.remove('on') }
-const say = text => toast(4500, el('span', '', text))
+const say = text => toast(4000, el('span', '', text))
 async function api(path, body) {
   let r
   try { r = await fetch('/api/' + path, body && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}) }
@@ -212,43 +191,30 @@ async function api(path, body) {
   if (!r.ok) { say(data.error); throw Error(data.error) }
   return data
 }
-
-function chips(j, max) {
-  const low = s => s.toLowerCase(), hits = j.hits || [], rest = j.skills.filter(s => !hits.some(h => low(h) === low(s)))
-  return el('div', 'chips', ...hits.map(t => el('span', 'chip hit', icon('check'), t)), ...[LEVEL[j.level], exp(j.months_exp), ...rest.slice(0, max)].filter(Boolean).map(t => el('span', 'chip', t)))
-}
-const odd = j => ['intern', 'fresher'].includes(j.level) && j.months_exp >= 12 ? el('p', 'note', icon('warn'), `Ghi ${LEVEL[j.level]} nhưng đòi ${exp(j.months_exp)}`) : null
-const head = j => el('div', 'row', avatar(j), el('div', 'grow', el('p', 'b cut', j.company), el('p', 'muted cut', place(j))),
-  j.expires && days(j.expires) <= 7 ? el('span', 'chip amber', left(j.expires)) : j.posted && el('span', 'muted', ago(j.posted)))
+const quiet = f => (...a) => Promise.resolve(f(...a)).catch(() => {})  // api() đã báo lỗi cho người dùng rồi
+const empty = (img, title, sub, button) => el('div', 'empty', img && pic(img), el('p', 'h1', title), sub && el('p', 'muted', sub), button)
 
 // --- Lướt: hai thẻ chồng nhau. Vuốt là thẻ sau lên ngay, việc lưu chạy phía sau
 const cards = new Map()
+function chips(j) {
+  const low = s => s.toLowerCase(), hits = j.hits.slice(0, 2), rest = j.skills.filter(s => !j.hits.some(h => low(h) === low(s)))
+  return el('div', 'chips', ...hits.map(t => el('span', 'chip hit', t, icon('check'))), ...[exp(j.months_exp), LEVEL[j.level], ...rest].filter(Boolean).slice(0, 3 - hits.length).map(t => el('span', 'chip', el('span', 'cut', t))))
+}
 function makeCard(j) {
-  const why = j.hits.length ? null : j.why && el('p', 'muted', `Vì bạn hay lưu việc ${j.why}`)
-  const c = el('article', 'card', head(j), el('h2', '', j.title), payEl(j), chips(j, 3), odd(j), why, el('ul', 'gist', ...j.gist.map(g => el('li', '', el('span', '', g)))), el('p', 'more', 'Chạm để xem hết'),
+  const c = el('article', 'card', pic(j.field), el('div', 'txt', el('h1', 'two', j.title), el('p', 'muted cut', `${j.company} · ${place(j)}`), payEl(j), chips(j)),
     el('div', 'stamp save', 'LƯU'), el('div', 'stamp skip', 'BỎ QUA'), el('div', 'stamp next', 'TIN SAU'))
-  c.style.setProperty('--h', hue(j.company))
   c.tabIndex = 0
-  c.setAttribute('aria-label', `${j.title}, ${j.company}. Bấm Enter để xem chi tiết`)
+  name(c, `${j.title}, ${j.company}. Bấm Enter để xem chi tiết`)
   swipe(c, j)
   return c
 }
-function fit(c) {  // ý nào không vừa trọn thì ẩn, đừng cắt giữa câu
-  const ul = c.querySelector('.gist'), li = [...ul.children]
-  li.forEach(x => x.hidden = false)
-  while (li.length > 1 && ul.scrollHeight > ul.clientHeight + 1) li.pop().hidden = true
-}
 function render() {
-  const on = tab === 'feed'
-  $('feed').hidden = !on
-  $('open-gu').hidden = !on
-  if (on) $('count').textContent = queue.length ? `${num(total)} tin` : ''
-  $('undo').disabled = !last
+  $('feed').hidden = tab !== 'feed'
   for (const k of ['skip', 'save', 'next']) $(k).disabled = !queue.length
   if (!loaded) return
   const show = queue.slice(0, 2)
   for (const [id, c] of cards) if (!show.some(j => j.id === id)) { cards.delete(id); if (!c.classList.contains('fly')) c.remove() }
-  $('deck').querySelectorAll('.ghost, .center').forEach(e => e.remove())
+  $('deck').querySelectorAll('.ghost, .empty').forEach(e => e.remove())
   show.forEach((j, i) => {
     let c = cards.get(j.id)
     if (!c) { cards.set(j.id, c = makeCard(j)); c.classList.add('under'); $('deck').prepend(c) }
@@ -256,10 +222,9 @@ function render() {
     c.classList.toggle('under', !!i)
     c.inert = !!i
     c.style.zIndex = i ? 0 : 1
-    fit(c)
   })
-  if (!show.length) $('deck').append(total ? el('div', 'ghost') : el('div', 'center', el('h2', '', open ? 'Hết tin hợp gu rồi' : 'Chưa có tin nào'),
-    el('p', 'muted', open ? `Còn ${num(open)} tin đang mở ngoài bộ lọc của bạn.` : 'Chạy pipeline để tải tin.'), open ? btn('main', openGu, 'Nới bộ lọc') : null))
+  $('dock').hidden = !show.length && !total
+  if (!show.length) $('deck').append(total ? el('div', 'ghost') : open ? empty('other', 'Hết tin hợp gu rồi', `Còn ${num(open)} tin ngoài bộ lọc của bạn`, btn('main', openGu, 'Nới bộ lọc')) : empty('other', 'Chưa có tin nào', 'Chạy pipeline để tải tin'))
 }
 let turn = 0, chain = Promise.resolve()
 const sync = (path, body) => {  // gọi lần lượt; chỉ lấy kết quả của lần vuốt mới nhất
@@ -286,13 +251,13 @@ function act(kind, from) {
     setTimeout(() => c.remove(), 320)
   }
   queue = queue.slice(1)
-  total = Math.max(0, total - (kind !== 'next'))
   if (kind === 'next') { later = [...later.filter(x => x !== j.id), j.id]; hideToast() }
   else {
+    total = Math.max(0, total - 1)
     last = j.id
-    const undoBtn = btn('undo', undo, 'Hoàn tác')
-    if (kind === 'save') toast(2500, el('div', 'row', el('span', 'grow', 'Đã lưu'), undoBtn))
-    else toast(5000, el('div', 'row', el('span', 'grow', 'Sao bỏ qua?'), undoBtn), el('div', 'why', ...Object.entries(REASON).map(([k, t]) => btn('', () => {
+    const back = btn('link', undo, 'Hoàn tác')
+    if (kind === 'save') toast(2500, el('div', 'row', el('span', 'b grow', 'Đã lưu'), back))
+    else toast(5000, el('div', 'row', el('span', 'b grow', 'Sao bỏ qua?'), back), el('div', 'why', ...Object.entries(REASON).map(([k, t]) => btn('pill', () => {
       say(k === 'expired' ? 'Đã ghi nhận.' : 'Hiểu rồi, sẽ bớt tin kiểu này.')
       sync('mark', {id: j.id, state: 'skip', reason: k, feed: true, first: queue[0]?.id}).catch(() => {})
     }, t))))
@@ -324,6 +289,7 @@ function swipe(c, j) {
     const q = [e.clientX - from[0], e.clientY - from[1]], dt = Math.max(1, e.timeStamp - now)
     v = q.map((n, i) => .6 * (n - p[i]) / dt + .4 * v[i])
     p = q; now = e.timeStamp
+    if (Math.hypot(...p) > 20) hideToast()
     paint(...p)
   }
   c.onpointerup = e => {
@@ -334,197 +300,239 @@ function swipe(c, j) {
     if (e.timeStamp - now > 80) v = [0, 0]  // dừng tay rồi mới thả thì không tính là hất
     if (side && (Math.abs(x) > 90 || (Math.abs(x) > 30 && v[0] * Math.sign(x) > .5))) act(x > 0 ? 'save' : 'skip', p)
     else if (!side && (y < -90 || (y < -30 && v[1] < -.5))) act('next')
-    else { paint(0, 0); if (Math.hypot(x, y) < 6) detail(j.id) }
+    else { paint(0, 0); if (Math.hypot(x, y) < 6) quiet(detail)(j.id) }
   }
   c.onpointercancel = () => { from = null; c.classList.remove('drag'); paint(0, 0) }
 }
 
+// --- Tấm nhỏ dùng chung: lọc, trạng thái, hỏi lại
+function mini(title, sub, ...kids) {
+  hideToast()
+  const h = el('h1', 'grow', title)
+  h.id = 'mini-title'; h.tabIndex = -1
+  $('mini').querySelector('.scroll').replaceChildren(el('div', '', h, sub && el('p', 'muted two', sub)), ...kids.filter(Boolean))
+  if (!$('mini').open) { $('mini').style.transform = ''; $('mini').showModal(); h.focus() }
+}
+const closeMini = () => $('mini').close()
+
+function statusSheet(j, done) {
+  let step = Math.max(0, STEPS.findIndex(([, s]) => s.includes(j.state))), result = RESULT[j.state] ? j.state : 'offer'
+  const note = el('textarea'), when = el('input')
+  note.rows = 2; note.maxLength = 5000; note.value = j.note; note.placeholder = 'Người liên hệ, điều cần chuẩn bị…'; name(note, 'Ghi chú')
+  when.type = 'datetime-local'; when.value = j.meet; name(when, 'Ngày giờ phỏng vấn')
+  const put = quiet(async state => { await api('mark', {id: j.id, state, note: note.value, meet: when.value}); closeMini(); done(state && {state, note: note.value, meet: when.value}) })
+  const draw = () => mini('Cập nhật trạng thái', `${j.title} · ${j.company}`,
+    el('div', 'chips', ...STEPS.map(([t], i) => press(btn('pill', () => { step = i; draw() }, t), i === step))),
+    step === 2 && el('div', 'list', el('h2', '', 'Lịch phỏng vấn'), when),
+    step === 3 && el('div', 'list', el('h2', '', 'Kết quả của bạn'), el('div', 'chips', ...Object.entries(RESULT).map(([k, t]) => press(btn('pill', () => { result = k; draw() }, t), k === result)))),
+    el('div', 'list', el('h2', '', 'Ghi chú'), note),
+    btn('main wide', () => put(step === 3 ? result : STEPS[step][1][0]), 'Lưu lại'),
+    btn('link', () => dropSheet(j, done), 'Bỏ lưu việc này'))
+  draw()
+}
+const drop = quiet(async (j, done) => { await api('mark', {id: j.id, state: null}); if ($('mini').open) closeMini(); done(null) })
+function dropSheet(j, done) {
+  if (j.state === 'save' && !j.note && !j.meet) return drop(j, done)
+  mini('Bỏ lưu việc này?', 'Trạng thái và ghi chú của việc này sẽ mất', btn('danger wide', () => drop(j, done), 'Bỏ lưu'), btn('wide', closeMini, 'Giữ lại'))
+}
+
 // --- Chi tiết
-const PART = {job: ['Làm gì', '#7DB8FF'], need: ['Cần gì', '#FCBA5B'], perk: ['Được gì', '#00E599'], firm: ['Về công ty', '#A9BAAE']}
+const PART = {job: 'Bạn sẽ làm gì', need: 'Họ cần gì', perk: 'Bạn được gì', firm: 'Về công ty'}
 function partEl([kind, lines], many) {
-  const [name, color] = PART[kind], ul = el('ul', '', ...lines.map(t => el('li', t.length < 70 && (t.endsWith(':') || t === t.toUpperCase()) ? 'sub' : '', el('span', '', t)))), items = [...ul.children].slice(6)
-  const box = kind === 'firm' ? el('details', 'part', el('summary', 'b', name), ul) : el('section', 'part', el('h2', '', many ? name : 'Mô tả'), ul)
-  box.style.setProperty('--c', color)
-  // Mục dài thì hiện 6 dòng đầu, còn lại bấm mới mở
-  if (kind !== 'firm' && items.length > 2) {
-    items.forEach(i => i.hidden = true)
-    const more = btn('', () => { items.forEach(i => i.hidden = false); more.remove() }, `Xem thêm ${items.length} dòng`)
-    box.append(more)
+  const ul = el('ul', '', ...lines.map(t => el('li', t.length < 70 && (t.endsWith(':') || t === t.toUpperCase()) ? 'sub' : '', el('span', '', t)))), more = [...ul.children].slice(4)
+  if (kind === 'firm') return el('details', 'box', el('summary', '', PART.firm), ul)
+  const box = el('section', 'box', el('h2', '', many ? PART[kind] : 'Mô tả công việc'), ul)
+  if (more.length > 1) {
+    more.forEach(i => i.hidden = true)
+    const b = btn('link', () => { more.forEach(i => i.hidden = false); b.remove() }, `Xem thêm ${more.length} dòng`)
+    b.style.cssText = 'justify-self:start;margin:0 -12px -12px'
+    box.append(b)
   }
   return box
 }
+function fitBox(j) {
+  const low = s => s.toLowerCase(), rest = j.skills.filter(s => !j.hits.some(h => low(h) === low(s)))
+  if (!j.hits.length && !rest.length) return null
+  return el('section', 'box', el('div', 'row', el('h2', 'grow', j.hits.length ? 'Hợp với bạn' : 'Kỹ năng'), j.hits.length > 0 && el('span', 's green', `Khớp ${j.hits.length}/${j.hits.length + rest.length} kỹ năng`)),
+    el('div', 'chips', ...j.hits.map(t => el('span', 'chip hit', t, icon('check'))), ...rest.slice(0, 8).map(t => el('span', 'chip', t))))
+}
 async function detail(id) {
-  const j = openJob = await api('job?id=' + encodeURIComponent(id)), track = el('div', 'box')
-  const set = async (state, note) => { await api('mark', {id, state, note: note ?? j.note}); j.state = state; j.changed = true; draw() }
-  const drop = () => { if (j.note && !confirmTwice('drop', 'Bấm lần nữa để bỏ lưu và xóa ghi chú')) return; j.note = ''; return set(null) }
+  const j = openJob = await api('job?id=' + encodeURIComponent(id)), track = btn('box', () => statusSheet(j, changed))
+  track.style.cssText = 'border-radius:28px;text-align:left;gap:4px'
+  const kept = () => j.state && j.state !== 'skip'
+  const changed = to => { Object.assign(j, to || {state: null, note: '', meet: ''}); j.changed = true; draw() }
+  const set = quiet(async state => { await api('mark', {id, state}); changed({state}) })
   const draw = () => {
-    const kept = j.state && j.state !== 'skip'
-    $('d-save').classList.toggle('on', !!kept)
-    $('d-save').setAttribute('aria-label', kept ? 'Bỏ lưu' : 'Lưu')
-    $('d-save').onclick = () => kept ? drop() : set('save')
-    track.hidden = !kept
-    const note = el('textarea')
-    note.placeholder = 'Ghi chú: người liên hệ, lịch phỏng vấn…'
-    note.setAttribute('aria-label', 'Ghi chú')
-    note.maxLength = 5000
-    note.value = j.note
-    note.onchange = () => { j.note = note.value; j.changed = true; j.saving = api('mark', {id, state: j.state, note: note.value}) }
-    track.replaceChildren(el('h2', '', 'Đang ở bước nào?'), el('div', 'chips', ...Object.entries(STATE).map(([k, t]) => press(btn('pick', () => set(k, note.value).then(() => { j.note = note.value }), t), j.state === k))), note)
+    $('d-save').classList.toggle('on', !!kept())
+    name($('d-save'), kept() ? 'Bỏ lưu' : 'Lưu')
+    $('d-save').onclick = () => kept() ? dropSheet(j, changed) : set('save')
+    track.hidden = !kept()
+    if (kept()) track.replaceChildren(el('div', 'row', el('div', 'grow', el('h2', '', RESULT[j.state] || STEPS.find(([, s]) => s.includes(j.state))[0]), el('p', 's muted', j.state === 'interview' && j.meet ? meetText(j.meet) : 'Chạm để cập nhật trạng thái')), icon('edit')), j.note && el('p', 's two', j.note))
   }
-  j.set = set
   draw()
-  const main = j.sections.filter(([k]) => k !== 'firm').length > 1
-  $('detail').replaceChildren(...[head(j), el('h1', '', j.title), payEl(j), chips(j, 20), odd(j), !pay(j) && el('p', 'note', icon('warn'), 'Tin không ghi lương, nên hỏi rõ trước khi phỏng vấn'), track,
-    ...j.sections.map(s => partEl(s, main)), el('p', 'muted', [j.posted && `Đăng ${ago(j.posted).toLowerCase()}`, j.expires && left(j.expires).toLowerCase()].filter(Boolean).join(' · '))].filter(Boolean))
-  if (/^https?:\/\//.test(j.url)) $('apply').href = j.url; else $('apply').removeAttribute('href')
+  const go = () => {
+    if (!/^https?:\/\//.test(j.url)) return say('Tin này không có link gốc')
+    window.open(j.url, '_blank', 'noopener,noreferrer')
+    if (!['applied', 'interview', 'offer', 'rejected'].includes(j.state)) setTimeout(() => $('dlg').open && mini('Bạn nộp đơn chưa?', `${j.title} · ${j.company}`,  // nằm chờ sẵn lúc quay lại
+      btn('main wide', () => { closeMini(); set('applied') }, 'Rồi, chuyển sang Đã nộp'), btn('wide', () => { closeMini(); if (!kept()) set('save') }, 'Chưa, giữ ở Đã lưu')), 500)
+  }
+  $('apply').onclick = go
+  const many = j.sections.filter(([k]) => k !== 'firm').length > 1, facts = [LEVEL[j.level], exp(j.months_exp), j.expires && left(j.expires)].filter(Boolean)
+  $('detail').replaceChildren(pic(j.field), el('div', 'txt',
+    el('div', 'list', el('div', '', el('h1', '', j.title), el('p', 'muted', `${j.company} · ${j.cities.join(', ') || 'Chưa ghi nơi làm'}${j.remote ? ' · Có làm từ xa' : ''}`)), payEl(j), facts.length > 0 && el('div', 'chips', ...facts.map(t => el('span', 'chip', t)))),
+    ['intern', 'fresher'].includes(j.level) && j.months_exp >= 12 && el('p', 's warn', `Tin ghi ${LEVEL[j.level]} nhưng đòi ${exp(j.months_exp)}`),
+    track, fitBox(j), ...j.sections.map(s => partEl(s, many)), el('div', '', btn('link wide', go, 'Xem tin gốc'), j.posted && el('p', 's muted', `Đăng ${ago(j.posted)}`))))
+  $('detail').lastChild.lastChild.style.textAlign = 'center'
   hideToast()
   $('dlg').style.transform = ''
-  $('dlg').showModal()
+  if (!$('dlg').open) $('dlg').showModal()
   $('detail').scrollTop = 0
 }
-$('apply').onclick = () => { if (openJob && ['save', 'skip', null, undefined].includes(openJob.state)) openJob.left = true }
-document.addEventListener('visibilitychange', () => {  // vừa đi xem tin gốc về: hỏi luôn đã nộp chưa
+$('dlg').onclose = quiet(async () => {
   const j = openJob
-  if (document.hidden || !j?.left || !$('dlg').open) return
-  j.left = false
-  $('dlg').append($('toast'))  // thông báo phải nằm trong dialog mới nổi lên trên được
-  toast(9000, el('div', 'row', el('span', 'grow', 'Bạn nộp đơn chưa?'), btn('undo', () => { hideToast(); j.set('applied') }, 'Đã nộp'), btn('', () => { hideToast(); j.set('save') }, 'Lưu lại')))
-})
-let armed = null
-function confirmTwice(key, text) {
-  if (armed === key) { armed = null; return true }
-  armed = key
-  if ($('dlg').open) $('dlg').append($('toast'))
-  say(text)
-  setTimeout(() => { if (armed === key) armed = null }, 4500)
-  return false
-}
-$('dlg').onclose = async () => {
-  document.body.append($('toast'))
-  const j = openJob
-  await j.saving
   if (!j.changed) return
   if (last === j.id) last = null
-  if (tab === 'feed') refresh(j.id === queue[0]?.id ? queue[1]?.id : queue[0]?.id).catch(() => {})
-  else show(tab, true)
-}
-for (const d of document.querySelectorAll('dialog')) {  // kéo tay nắm xuống để đóng, hoặc chạm ra ngoài
-  const g = d.querySelector('.grip'), x = g.querySelector('button')
+  if (tab === 'feed') await refresh(j.state && j.id === queue[0]?.id ? queue[1]?.id : queue[0]?.id)
+  else await show(tab, true)
+})
+$('d-close').onclick = () => $('dlg').close()
+for (const d of [$('dlg'), $('mini')]) {  // kéo tay nắm xuống để đóng, hoặc chạm ra ngoài
+  const g = d.querySelector('.grip')
   let y0 = null
-  x.append(icon('x'))
-  x.onclick = () => d.close()
   d.onclick = e => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) d.close() }
-  g.onpointerdown = e => { if (!e.target.closest('button')) { y0 = e.clientY; g.setPointerCapture(e.pointerId); d.style.transition = 'none' } }
+  g.onpointerdown = e => { y0 = e.clientY; g.setPointerCapture(e.pointerId); d.style.transition = 'none' }
   g.onpointermove = e => { if (y0 != null) d.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)` }
-  g.onpointerup = g.onpointercancel = e => { if (y0 == null) return; const far = e.clientY - y0 > 110; y0 = null; d.style.transition = 'transform .25s var(--ease)'; d.style.transform = ''; if (far) d.close() }
+  g.onpointerup = g.onpointercancel = e => { if (y0 == null) return; const far = e.clientY - y0 > 90; y0 = null; d.style.transition = 'transform .25s var(--ease)'; d.style.transform = ''; if (far) d.close() }
 }
 
-// --- Khám phá
-const row = (j, ...extra) => btn('job', () => detail(j.id).catch(() => {}), avatar(j), el('div', 'grow', el('p', 'muted cut', `${j.company} · ${place(j)}`), el('span', 't', j.title), el('p', pay(j) ? 'mint' : 'muted', pay(j) || 'Không ghi lương'), ...extra))
-const SETS = {student: ['Mới ra trường', 'cap', 205], salary: ['Có ghi lương', 'cash', 155], remote: ['Làm từ xa', 'home', 265], soon: ['Sắp hết hạn', 'clock', 32]}
+// --- Khám phá: trang chủ, hoặc danh sách kết quả khi có từ khóa hay bộ lọc
+const jobRow = (j, line, cls, onEdit) => el('div', 'job', btn('go', () => quiet(detail)(j.id), pic(j.field), el('div', '', el('p', 'b two', j.title), el('p', 's muted cut', `${j.company} · ${place(j)}`), el('p', 's cut ' + cls, line))), onEdit && name(btn('edit', onEdit, icon('edit')), 'Cập nhật trạng thái: ' + j.title))
+const SETS = {student: ['Mới ra trường', 'education'], salary: ['Có ghi lương', 'finance'], remote: ['Làm từ xa', 'software'], soon: ['Sắp hết hạn', 'sales']}
+const noFilter = () => ({levels: [], cities: [], paid: false})
+let filter = noFilter(), only = '', all = false, found = 0, searchNo = 0
+const filters = () => filter.levels.length + filter.cities.length + filter.paid
+const searching = () => !!($('q').value.trim() || only || all || filters())
 async function explore() {
   const x = await api('explore')
-  if ($('f-city').options.length === 1) $('f-city').append(...x.cities.map(c => new Option(c, c)))
-  $('sets').replaceChildren(...Object.entries(SETS).map(([k, [t, i, h]]) => {
-    const b = press(btn('', () => { only = only === k ? '' : k; explore() }, icon(i), el('span', '', t, el('p', 'muted', `${num(x.sets[k])} tin`))), only === k)
-    b.style.setProperty('--h', h)
-    return b
-  }))
-  $('hot').replaceChildren(el('h2', '', 'Đang được tìm nhiều'), el('div', 'chips', ...x.skills.map(([s, n]) => btn('pick', () => { $('q').value = s; search() }, s, el('span', 'muted', num(n))))))
+  $('sets').replaceChildren(...Object.entries(SETS).map(([k, [t, f]]) => btn('', () => { only = k; search() }, pic(f), el('span', '', t, el('p', 's muted', `${num(x.sets[k])} việc`)))))
   await search()
 }
-async function search(more) {
-  const no = ++searchNo, q = $('q').value.trim(), level = $('f-level').value, city = $('f-city').value
+const search = quiet(async more => {
+  const no = ++searchNo, on = searching()
   if (!more) found = 0
-  $('hot').hidden = !!(q || level || city || only)
-  $('sets').hidden = !!q
-  const r = await api('search?' + new URLSearchParams({q, level, city, only: q ? '' : only, offset: found}))
+  document.querySelector('header').hidden = tab === 'explore' && on
+  $('p-explore').style.paddingTop = on ? '16px' : ''
+  $('ex-back').hidden = $('open-filter').hidden = !on
+  $('sets').hidden = on
+  const r = await api('search?' + new URLSearchParams({q: $('q').value.trim(), only, levels: filter.levels, cities: filter.cities, ...(filter.paid && {paid: 1}), offset: found}))
   if (no !== searchNo) return  // đã gõ tiếp, bỏ kết quả cũ
-  const rows = r.jobs.map(j => row(j, el('p', 'muted', [j.hits.length && `Khớp ${j.hits.length} kỹ năng`, j.expires && left(j.expires), j.state === 'skip' ? 'Đã bỏ qua' : STATE[j.state]].filter(Boolean).join(' · '))))
+  const rows = (on ? r.jobs : r.jobs.slice(0, 8)).map(j => jobRow(j, pay(j) || 'Chưa ghi lương', pay(j) ? 'green' : 'muted'))
   more ? $('results').append(...rows) : $('results').replaceChildren(...rows)
   found += r.jobs.length
-  $('found').textContent = r.total ? `${num(r.total)} tin` : 'Không có tin nào. Thử bớt từ khóa hoặc bộ lọc.'
-  $('load-more').hidden = found >= r.total
+  $('found').textContent = on ? `${only ? SETS[only][0] + ': ' : ''}${num(r.total)} việc` : 'Tin mới nhất'
+  $('open-filter').replaceChildren(icon('tune'), filters() ? `Lọc (${filters()})` : 'Lọc')
+  $('load-more').hidden = on && found >= r.total
+  if (on && !r.total) $('results').append(empty('other', 'Không tìm thấy việc nào', 'Thử từ khóa ngắn hơn hoặc bỏ bớt bộ lọc', filters() || only ? btn('main', () => { filter = noFilter(); only = ''; all = true; search() }, 'Xóa bộ lọc') : null))
+})
+function home() { $('q').value = ''; only = ''; all = false; filter = noFilter(); $('p-explore').scrollTop = 0; search() }
+function filterSheet() {
+  const f = structuredClone(filter), group = (t, key, opts, label = x => x) => el('div', 'list', el('h2', '', t), el('div', 'chips', ...opts.map(o => { const b = press(btn('pill', () => { f[key] = toggle(f[key], o); press(b, f[key].includes(o)) }, label(o)), f[key].includes(o)); return b })))
+  const sw = btn('switch', () => { f.paid = !f.paid; sw.setAttribute('aria-checked', f.paid) }, el('span', 'b', 'Có ghi lương'), el('i'))
+  sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', f.paid)
+  const use = x => { filter = x; all = true; closeMini(); search() }
+  mini('Lọc', '', group('Cấp bậc', 'levels', Object.keys(LEVEL), l => LEVEL[l]), group('Nơi làm', 'cities', PLACES), sw, btn('main wide', () => use(f), 'Áp dụng'), btn('link', () => use(noFilter()), 'Xóa lọc'))
 }
 
 // --- Đã lưu
-const GROUPS = [['Đã lưu', ['save']], ['Đã nộp', ['applied']], ['Phỏng vấn', ['interview']], ['Kết quả', ['offer', 'rejected']]]
 async function saved() {
-  const all = await api('saved')
-  $('s-tabs').replaceChildren(...GROUPS.map(([t, st], i) => press(btn('', () => { savedTab = i; saved() }, el('b', '', String(all.filter(j => st.includes(j.state)).length)), t), savedTab === i)))
-  const list = all.filter(j => GROUPS[savedTab][1].includes(j.state))
-  $('s-list').replaceChildren(...list.map(j => row(j, savedTab === 3 && el('p', j.state === 'offer' ? 'mint' : 'coral', STATE[j.state]),
-    j.gone ? el('p', 'coral', 'Nguồn đã gỡ tin') : j.expires && el('p', days(j.expires) <= 2 ? 'coral' : days(j.expires) <= 7 ? 'amber' : 'muted', left(j.expires)), j.note && el('p', 'muted cut', j.note))))
-  if (!list.length) $('s-list').append(el('div', 'box', el('h2', '', savedTab ? 'Chưa có việc nào ở bước này' : 'Chưa lưu tin nào'), el('p', 'muted', savedTab ? 'Mở một tin đã lưu rồi chọn bước đang ở.' : 'Ở màn Lướt, vuốt phải để lưu tin muốn xem lại.'), btn('main', () => show('feed'), 'Đi lướt')))
+  const jobs = await api('saved'), again = () => quiet(saved)(), soon = jobs.filter(j => j.state === 'save' && !j.gone && j.expires && days(j.expires) >= 0 && days(j.expires) <= 7)
+  const line = j => j.state === 'interview' ? (j.meet ? [meetText(j.meet), 'green'] : ['Chưa có lịch hẹn', 'muted']) : RESULT[j.state] ? [RESULT[j.state], j.state === 'offer' ? 'green' : 'muted'] : j.gone ? ['Nguồn đã gỡ tin', 'red']
+    : j.state === 'applied' ? [j.note || 'Đang chờ phản hồi', 'muted'] : j.expires ? [left(j.expires), days(j.expires) <= 2 ? 'red' : 'muted'] : [pay(j) || 'Chưa ghi lương', 'muted']
+  const list = jobs.filter(j => STEPS[savedTab][1].includes(j.state))
+  if (savedTab === 2) list.sort((a, b) => (a.meet || '9') < (b.meet || '9') ? -1 : 1)
+  $('p-saved').replaceChildren(...[
+    soon.length > 0 && el('div', '', el('h2', '', 'Sắp hết hạn'), el('div', 'soon', ...soon.map(j => name(btn('', () => quiet(detail)(j.id), pic(j.field), el('span', 'cut', j.title), el('span', 'cut ' + (days(j.expires) <= 2 ? 'red' : 'green'), days(j.expires) ? left(j.expires) : 'Hôm nay')), `${j.title}, ${left(j.expires)}`)))),
+    el('div', 'seg', ...STEPS.map(([t], i) => press(btn('', () => { savedTab = i; again() }, t), i === savedTab))),
+    list.length ? el('div', 'list', ...list.map(j => jobRow(j, ...line(j), () => statusSheet(j, again)))) : empty('other', 'Chưa có việc nào ở đây', savedTab ? 'Bấm bút chì ở việc đã lưu để chuyển bước' : 'Vuốt phải để lưu việc muốn xem lại', btn('main', () => quiet(show)('feed'), 'Đi lướt'))].filter(Boolean))
 }
 
 // --- Tôi
 async function mePage() {
   me = await api('me')
-  const g = me.gu, n = k => me.counts[k] || 0, kept = Object.keys(STATE).reduce((s, k) => s + n(k), 0)
+  const g = me.gu, n = (...k) => k.reduce((s, x) => s + (me.counts[x] || 0), 0), sent = n('applied', 'interview', 'offer', 'rejected')
   $('p-me').replaceChildren(
-    el('div', 'seg', ...[['Đã xem', kept + n('skip')], ['Giữ lại', kept], ['Đã nộp', n('applied') + n('interview') + n('offer') + n('rejected')], ['Phỏng vấn', n('interview') + n('offer')]].map(([t, v]) => { const d = el('div', 'muted', el('b', 'mint', num(v)), el('br'), t); d.style.cssText = 'text-align:center;padding:8px 0'; return d })),
-    el('div', 'box', el('div', 'row', el('h2', 'grow', 'Gu của bạn'), btn('pick', openGu, icon('tune'), 'Chỉnh')),
-      el('div', 'chips', ...g.skills.map(s => el('span', 'chip hit', s)), ...g.levels.map(l => el('span', 'chip', LEVEL[l] || l)), ...g.cities.map(c => el('span', 'chip', c)), !(g.skills.length + g.levels.length + g.cities.length) && el('span', 'muted', 'Chưa chọn gì, app đang hiện mọi tin.'))),
-    el('div', 'box', el('h2', '', 'App đang hiểu bạn thế này'), el('p', 'muted', me.ideas.length ? 'Học từ cách bạn lướt. Bấm vào ý nào không đúng để bỏ.' : 'Chưa đủ dữ liệu. Lướt thêm vài tin nữa nhé.'),
-      me.ideas.length > 0 && el('div', 'chips', ...me.ideas.map(i => btn('pick', async () => { await api('mute', {key: i.key}); mePage() }, i.text, icon('x')))),
-      btn('', async () => { if (confirmTwice('taste', 'Bấm lần nữa để app quên gu đã học. Tin đã lưu vẫn còn.')) { await api('reset-taste', {}); say('Đã đặt lại gợi ý.'); mePage() } }, icon('undo'), 'Đặt lại gợi ý')),
-    btn('coral', async () => { if (confirmTwice('wipe', 'Bấm lần nữa để xóa hết gu, tin đã lưu và ghi chú. Không lấy lại được.')) { await api('wipe', {}); location.reload() } }, 'Xóa dữ liệu của tôi'))
+    el('div', 'stats', ...[['Đã xem', sent + n('save', 'skip')], ['Đã lưu', sent + n('save')], ['Đã nộp', sent]].map(([t, v], i) => el('div', '', el('p', 'h1' + (i === 1 ? ' green' : ''), num(v)), el('p', 's muted', t)))),
+    el('div', 'box', el('div', 'row', el('h2', 'grow', 'Gu của bạn'), press(btn('pill', openGu, 'Chỉnh'), true)),
+      g.skills.length + g.levels.length + g.cities.length ? el('div', 'chips', ...g.skills.map(s => el('span', 'chip hit', s)), ...[...g.levels.map(l => LEVEL[l] || l), ...g.cities].map(t => el('span', 'chip', t))) : el('p', 'muted', 'Chưa chọn gì, app đang hiện mọi tin')),
+    el('div', 'box', el('h2', '', 'App đang hiểu bạn'), ...(me.ideas.length ? me.ideas.map(i => el('div', 'idea s', i.text, name(btn('', quiet(async () => { await api('mute', {key: i.key}); await mePage() }), icon('x')), 'Bỏ ý: ' + i.text))) : [el('p', 'muted', 'Lướt thêm vài tin nữa để app hiểu gu của bạn')]),
+      me.ideas.length > 0 && btn('link', () => mini('Đặt lại gợi ý?', 'App sẽ quên gu đã học. Việc đã lưu vẫn còn', btn('main wide', quiet(async () => { await api('reset-taste', {}); closeMini(); await mePage() }), 'Đặt lại'), btn('wide', closeMini, 'Giữ lại')), 'Đặt lại gợi ý')),
+    btn('link', () => mini('Xóa dữ liệu của tôi?', 'Gu, việc đã lưu và ghi chú sẽ mất hẳn', btn('danger wide', quiet(async () => { await api('wipe', {}); location.reload() }), 'Xóa hết'), btn('wide', closeMini, 'Giữ lại')), 'Xóa dữ liệu của tôi'))
 }
-function openGu() { gu = structuredClone(me.gu); guForm(); hideToast(); $('gu-dlg').style.transform = ''; $('gu-dlg').showModal() }
-function picks(box, key, options, label = x => x) {
-  $(box).replaceChildren(...options.map(o => { const b = press(btn('pick', () => { gu[key] = gu[key].includes(o) ? gu[key].filter(x => x !== o) : [...gu[key], o]; press(b, gu[key].includes(o)) }, label(o)), gu[key].includes(o)); return b }))
+
+// --- Chọn gu: mỗi màn một câu hỏi
+let gu = null, step = 0
+function openGu() { gu = structuredClone(me.gu); step = 0; hideToast(); drawGu(); $('gu-dlg').showModal() }
+function drawGu() {
+  const opt = (key, o, label = o) => { const b = press(btn('pick opt', () => { gu[key] = toggle(gu[key], o); press(b, gu[key].includes(o)) }, label, icon('check')), gu[key].includes(o)); return b }
+  const body = [skillStep, () => Object.entries(LEVEL).map(([k, t]) => opt('levels', k, t)), () => [...new Set([...PLACES, ...gu.cities])].map(c => opt('cities', c))][step]()
+  const bar = el('i'), done = () => $('gu-dlg').close()
+  bar.style.width = `${(step + 1) / 3 * 100}%`
+  $('gu-dlg').replaceChildren(
+    el('div', 'top', el('div', 'row', step > 0 && name(btn('round', () => { step--; drawGu() }, icon('back')), 'Quay lại'), btn('link', done, me.new ? 'Bỏ qua' : 'Xong')), el('div', 'prog', bar),
+      el('h1', '', ['Bạn làm được gì?', 'Bạn muốn cấp bậc nào?', 'Bạn muốn làm ở đâu?'][step]), el('p', 's muted', step ? 'Chọn được nhiều mục, bỏ trống là lấy hết' : 'Chọn được nhiều mục')),
+    el('div', 'scroll', ...body), el('div', 'bar', btn('main', () => { if (step === 2) return done(); step++; drawGu() }, step === 2 ? 'Bắt đầu lướt' : 'Tiếp tục')))
 }
-function guForm() {
-  picks('g-skills', 'skills', [...new Set([...gu.skills, ...me.options.skills])])
-  picks('g-levels', 'levels', Object.keys(LEVEL), l => LEVEL[l])
-  picks('g-cities', 'cities', [...new Set([...gu.cities, ...me.options.cities])])
+function skillStep() {
+  const box = el('div', 'search', icon('search'), el('input')), input = box.lastChild, list = el('div', 'chips'), low = s => s.toLowerCase()
+  input.type = 'search'; input.placeholder = 'Tìm kỹ năng'; input.maxLength = 40; name(input, 'Tìm kỹ năng')
+  const draw = () => {
+    const q = input.value.trim(), pool = [...new Set([...gu.skills, ...(q ? me.options.all : me.options.skills)])]
+    const show = q ? pool.filter(s => low(s).includes(low(q))).sort((a, b) => low(b).startsWith(low(q)) - low(a).startsWith(low(q))).slice(0, 20) : pool
+    list.replaceChildren(...show.map(s => press(btn('pick', () => { gu.skills = toggle(gu.skills, s); if (q) input.value = ''; draw() }, s), gu.skills.includes(s))),
+      q && !show.some(s => low(s) === low(q)) ? btn('pick', () => { gu.skills.push(q); input.value = ''; draw() }, `Thêm “${q}”`) : '')
+  }
+  input.oninput = draw
+  input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { list.querySelector('button')?.click(); e.preventDefault() } }
+  draw()
+  return [box, list]
 }
-$('add').onsubmit = e => {
-  e.preventDefault()
-  const v = $('add-in').value.trim(), same = [...gu.skills, ...me.options.skills].find(s => s.toLowerCase() === v.toLowerCase()) || v
-  if (v && !gu.skills.includes(same)) gu.skills.push(same)
-  $('add-in').value = ''
-  guForm()
-}
-$('gu-done').onclick = () => $('gu-dlg').close()
-$('gu-dlg').onclose = async () => {
+$('gu-dlg').onclose = quiet(async () => {
   await api('gu', gu)
   later = []; last = null; queue = []
   cards.forEach(c => c.remove()); cards.clear()
   me = await api('me')
   if (tab === 'me') mePage()
   await refresh(null)
-}
+})
 
 // --- Khung
 const PAGES = {feed: () => refresh(), explore, saved, me: mePage}
 function show(t, stay) {
   tab = t
   for (const k of Object.keys(PAGES)) { k === t ? $('tab-' + k).setAttribute('aria-current', 'page') : $('tab-' + k).removeAttribute('aria-current'); if (k !== 'feed') $('p-' + k).hidden = k !== t }
-  $('title').textContent = {feed: 'Lướt Việc', explore: 'Khám phá', saved: 'Theo dõi', me: 'Tôi'}[t]
-  $('count').textContent = ''
+  $('title').textContent = {feed: 'Lướt Việc', explore: 'Khám phá', saved: 'Đã lưu', me: 'Tôi'}[t]
+  const h = document.querySelector('header')
+  h.className = t; h.hidden = t === 'explore' && searching()
+  $('open-gu').hidden = t !== 'feed'
   if (!stay) { hideToast(); if (t !== 'feed') $('p-' + t).scrollTop = 0 }
   render()
   return PAGES[t]()
 }
-for (const t of Object.keys(PAGES)) { $('tab-' + t).prepend(icon($('tab-' + t).dataset.i)); $('tab-' + t).onclick = () => show(t).catch(() => {}) }
-for (const [id, i] of [['undo', 'undo'], ['skip', 'x'], ['save', 'save'], ['next', 'up'], ['d-save', 'save'], ['apply', 'out'], ['open-gu', 'tune'], ['search', 'search']]) $(id).append(icon(i))
+for (const [t, i] of [['feed', 'cards'], ['explore', 'compass'], ['saved', 'save'], ['me', 'user']]) { $('tab-' + t).prepend(icon(i)); $('tab-' + t).onclick = () => { if (t === 'explore' && tab === t && searching()) return home(); quiet(show)(t) } }
+for (const [id, i] of [['skip', 'x'], ['save', 'save'], ['next', 'up'], ['d-save', 'save'], ['d-close', 'x'], ['open-gu', 'tune'], ['ex-back', 'back']]) $(id).append(icon(i))
+$('search').prepend(icon('search'))
 for (const k of ['save', 'skip', 'next']) $(k).onclick = () => act(k)
-$('undo').onclick = undo
 $('open-gu').onclick = openGu
+$('open-filter').onclick = filterSheet
+$('ex-back').onclick = home
 onkeydown = e => {
   if (tab !== 'feed' || e.repeat || document.querySelector('dialog[open]')) return
   const k = {ArrowRight: 'save', ArrowLeft: 'skip', ArrowUp: 'next'}[e.key]
-  if (k) { e.preventDefault(); act(k) } else if (e.key === 'Enter' && e.target.classList?.contains('card')) detail(queue[0].id)
+  if (k) { e.preventDefault(); act(k) } else if (e.key === 'Enter' && e.target.classList?.contains('card')) quiet(detail)(queue[0].id)
 }
-$('f-level').append(...Object.entries(LEVEL).map(([k, t]) => new Option(t, k)))
-document.fonts.ready.then(() => cards.forEach(fit))
-onresize = () => cards.forEach(fit)
 let typing
-$('q').oninput = () => { clearTimeout(typing); typing = setTimeout(() => search().catch(() => {}), 200) }
-$('f-level').onchange = $('f-city').onchange = () => search()
-$('load-more').onclick = () => search(true)
+$('q').oninput = () => { clearTimeout(typing); typing = setTimeout(search, 200) }
+$('load-more').onclick = () => { if (searching()) return search(true); all = true; $('p-explore').scrollTop = 0; search() }
 
 async function start() {
   const old = {gu: JSON.parse(localStorage.getItem('gu')), marks: JSON.parse(localStorage.getItem('marks'))}
@@ -533,7 +541,7 @@ async function start() {
   await show('feed')
   if (me.new) openGu()
 }
-start().catch(() => { if (!loaded) $('deck').replaceChildren(el('div', 'center', el('h2', '', 'Không tải được tin'), el('p', 'muted', 'Kiểm tra mạng, Tailscale và máy tính có đang bật không.'), btn('main', () => location.reload(), 'Thử lại'))) })
+start().catch(() => { if (!loaded) { $('deck').replaceChildren(empty('', 'Mất kết nối', 'Kiểm tra mạng, Tailscale và máy tính có đang bật không', btn('main', () => location.reload(), 'Thử lại'))); $('dock').hidden = true; hideToast() } })
 </script>
 </body>
 </html>

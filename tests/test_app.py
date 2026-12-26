@@ -2,9 +2,10 @@ import json
 import tempfile
 import unittest
 
-from app.__main__ import allowed
+from app.__main__ import STATIC, allowed
 from app.core import App, finder
-from app.digest import gist, nice_company, nice_title, sections
+from app.digest import nice_company, nice_title, sections
+from app.field import FIELDS, field
 from etl import db
 
 BASE = dict(company="ABC", cities=["Hà Nội"], salary_min=None, salary_max=None, months_exp=12, level="junior", skills=[], industry="[]", posted="2026-12-20", expires="2099-01-01", text="Mô tả")
@@ -101,12 +102,49 @@ class T(unittest.TestCase):
         for s, want in [("Công ty Cổ phần Satori Holding", "Satori Holding"), ("CÔNG TY TNHH LE VICTOIRE", "Le Victoire"), ("Sunjin Vina Co., Ltd", "Sunjin Vina"), ("Grab", "Grab"), ("Công ty TNHH", "Công ty TNHH")]:
             self.assertEqual(nice_company(s), want)
 
+    def test_nganh(self):
+        for t, want in [("Senior Java Developer (AI)", "software"), ("Data Engineer SQL, Python", "data"), ("Nhân Viên Kinh Doanh Thiết Bị Công Nghiệp", "sales"), ("Kế Toán Xây Dựng", "finance"),
+                        ("Tư Vấn Tài Chính", "finance"), ("Trợ Lý Kiểm Toán", "finance"), ("Trình Dược Viên", "health"), ("Kỹ Sư Xây Dựng", "building"), ("CEO", "other")]:
+            self.assertEqual(field(t), want, t)
+        self.assertEqual(field("QA Leader", it=True), "software")
+        for k in FIELDS:
+            self.assertTrue((STATIC / f"f/{k}.webp").is_file(), k)
+
+    def test_noi_lam(self):
+        self.put(hcm={"cities": ["Hồ Chí Minh"]}, xa={"title": "Remote dev"}, khac={"cities": ["Hà Nam"]}, hai={"cities": ["Hà Nội", "Hà Nam"]})
+        ids = lambda *c: {j["id"] for j in self.a.search(cities=c)["jobs"]}
+        self.assertEqual([ids("Hồ Chí Minh"), ids("Từ xa"), ids("Nơi khác")], [{"hcm"}, {"xa"}, {"khac", "hai"}])
+        self.a.set_gu({"cities": ["Từ xa"]})
+        self.assertEqual(self.order(), ["xa"])
+
+    def test_lich_phong_van(self):
+        self.put(a={})
+        self.a.mark("a", "interview", meet="2026-12-31T14:00", note="mang CV")
+        self.a.mark("a", "offer")
+        self.assertEqual([(j["meet"], j["note"], j["field"]) for j in self.a.saved()], [("2026-12-31T14:00", "mang CV", "other")])
+        with self.assertRaises(ValueError):
+            self.a.mark("a", "interview", meet="mai")
+
+    def test_nang_cap_user_db(self):
+        import sqlite3
+        p = self.d.name + "/old.db"
+        c = sqlite3.connect(p)
+        c.execute("CREATE TABLE marks(id TEXT PRIMARY KEY, state TEXT NOT NULL, reason TEXT, note TEXT NOT NULL DEFAULT '', at REAL NOT NULL, url TEXT, job TEXT NOT NULL)")
+        c.execute("INSERT INTO marks VALUES('z','save',NULL,'nhớ gọi',1,'u',?)", (json.dumps({"title": "Kế toán", "company": "X", "cities": [], "skills": [], "expires": None, "url": "u"}),))
+        c.commit()
+        c.close()
+        a = App(self.d.name + "/jobs.db", p)
+        self.assertEqual([(j["note"], j["meet"], j["field"]) for j in a.saved()], [("nhớ gọi", "", "finance")])
+        a.mark("z", "applied")
+        self.assertEqual(a.saved()[0]["state"], "applied")
+        a.user.close()
+
     def test_giu_tin_dang_hien(self):
         self.put(a={"skills": ["Java"]}, b={}, c={}, d={})
         self.a.set_gu({"skills": ["Java"]})
-        self.assertEqual([j["id"] for j in self.a.feed(first="c")["jobs"]], ["c", "a", "b"])
+        self.assertEqual([j["id"] for j in self.a.feed(first="c")["jobs"]], ["c", "a", "b", "d"])
 
-    def test_chia_phan_va_rut_y(self):
+    def test_chia_phan(self):
         text = """Công ty ABC là đơn vị hàng đầu về phần mềm tại Việt Nam
 Mô tả công việc:
 - Xây dựng API cho hệ thống thanh toán
@@ -119,8 +157,7 @@ Thưởng tháng 13"""
         parts = dict(sections(text))
         self.assertEqual(parts["need"], ["Có 2 năm kinh nghiệm Python trở lên"])
         self.assertEqual(parts["perk"], ["Thưởng tháng 13"])
-        self.assertEqual(gist(text), ["Xây dựng API cho hệ thống thanh toán", "Viết test và tài liệu cho các dịch vụ (gồm cả dịch vụ cũ", "Có 2 năm kinh nghiệm Python trở lên"])
-        self.assertEqual((sections(""), gist("")), ([], []))
+        self.assertEqual(sections(""), [])
 
     def test_khop_ky_nang(self):
         for skill, s, want in [("Java", "JavaScript", 0), ("C", "C# dev", 0), ("Go", "go home", 0), ("Go", "Go dev", 1), ("C++", "C++ dev", 1), (".NET", ".NET dev", 1), ("python", "biết Python.", 1)]:

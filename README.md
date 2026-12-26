@@ -3,7 +3,7 @@
 App lướt tin tuyển dụng như TikTok: học gu người dùng rồi xếp hạng tin hợp. Mọi cấp bậc, mọi ngành, ra mắt với dân tech trước.
 
 - `etl/`: gom và chuẩn hóa tin (đã chạy được, mô tả bên dưới).
-- `design/`: 11 màn hình từ Stitch và `design-system.md`. Mở `design/onboarding/Onboarding.html` bằng trình duyệt (cần mạng).
+- `design/v2/`: 21 màn đang dùng (nền sáng, kiểu app dating) và `design-system.md`. Các thư mục còn lại trong `design/` là bản tối cũ.
 - `app/`: Lướt, Khám phá, Theo dõi ứng tuyển, Tôi. Chạy trên máy cá nhân. Gu, tin đã lưu và ghi chú nằm trong `data/user.db`, nên sao lưu file này. `python3 -m app` rồi mở http://127.0.0.1:8000.
 
 ## Lộ trình
