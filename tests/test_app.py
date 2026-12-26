@@ -4,7 +4,7 @@ import unittest
 
 from app.__main__ import allowed
 from app.core import App, finder
-from app.digest import gist, sections
+from app.digest import gist, nice_company, nice_title, sections
 from etl import db
 
 BASE = dict(company="ABC", cities=["Hà Nội"], salary_min=None, salary_max=None, months_exp=12, level="junior", skills=[], industry="[]", posted="2026-12-20", expires="2099-01-01", text="Mô tả")
@@ -93,6 +93,13 @@ class T(unittest.TestCase):
         for headers, owner, want in [({"Host": "127.0.0.1:8000"}, None, 1), (host | {login: me[1]}, me, 1), (host | {login: "khac@x.vn"}, me, 0), (host, me, 0), (host | {login: me[1]}, None, 0),
                                      ({"Host": "evil.com", login: me[1]}, me, 0), ({"Host": "localhost", login: "khac@x.vn"}, me, 0), ({}, me, 0)]:
             self.assertEqual(allowed(headers, owner), bool(want), (headers, owner))
+
+    def test_ten_de_doc(self):
+        for s, want in [("NHÂN VIÊN KINH DOANH B2B", "Nhân Viên Kinh Doanh B2B"), ("[HCM936] Kế Toán Công Nợ", "Kế Toán Công Nợ"), ("Giám đốc Chi nhánh (2026TD457673)", "Giám đốc Chi nhánh"),
+                        ("QA QC", "QA QC"), ("[Intern]", "[Intern]"), ("Senior .NET Developer", "Senior .NET Developer")]:
+            self.assertEqual(nice_title(s), want)
+        for s, want in [("Công ty Cổ phần Satori Holding", "Satori Holding"), ("CÔNG TY TNHH LE VICTOIRE", "Le Victoire"), ("Sunjin Vina Co., Ltd", "Sunjin Vina"), ("Grab", "Grab"), ("Công ty TNHH", "Công ty TNHH")]:
+            self.assertEqual(nice_company(s), want)
 
     def test_giu_tin_dang_hien(self):
         self.put(a={"skills": ["Java"]}, b={}, c={}, d={})

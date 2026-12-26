@@ -11,20 +11,20 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
-:root { color-scheme: dark; --mint:#00E599; --bg:#0D1510; --low:#151D18; --card:#19221C; --high:#232C26; --text:#E6EFE8; --muted:#A9BAAE; --line:#2E3A33; --amber:#FCBA5B; --coral:#FF9C90; --ease: cubic-bezier(.2,.8,.2,1); --safe: env(safe-area-inset-bottom, 0px) }
+:root { color-scheme: dark; --mint:#00E599; --bg:#0D1510; --low:#151D18; --card:#19221C; --high:#232C26; --text:#F0F5F1; --muted:#B4C3B8; --line:#2E3A33; --amber:#FCBA5B; --coral:#FF9C90; --ease: cubic-bezier(.2,.8,.2,1); --safe: env(safe-area-inset-bottom, 0px) }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 [hidden] { display: none !important }
 html { background: var(--bg) }
-body { color: var(--text); font: 15px/22px Alata, sans-serif; height: 100dvh; max-width: 480px; margin: auto; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none }
-h1, h2, h3, button, .btn, .b, .chip, .pay { font-family: "Instrument Sans", sans-serif; font-weight: 600 }
+body { color: var(--text); font: 16px/25px "Be Vietnam Pro", sans-serif; height: 100dvh; max-width: 480px; margin: auto; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none }
+h1, h2, h3, button, .btn, .b, .chip, .pay { font-family: "Be Vietnam Pro", sans-serif; font-weight: 600 }
 svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none }
 button, .btn { font-size: 14px; line-height: 20px; color: var(--text); background: var(--high); border: 0; border-radius: 16px; padding: 12px 16px; min-height: 44px; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .12s, background .12s }
 button:active, .btn:active { transform: scale(.94) }
 :focus-visible { outline: 2px solid var(--mint); outline-offset: 2px }
 .main { background: var(--mint); color: #002112 }
-.muted { color: var(--muted); font-size: 13px; line-height: 19px }
+.muted { color: var(--muted); font-size: 14px; line-height: 20px }
 .amber { color: var(--amber) } .coral { color: var(--coral) } .mint { color: var(--mint) }
 .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .row { display: flex; align-items: center; gap: 12px }
@@ -46,23 +46,23 @@ nav [aria-current] svg { fill: color-mix(in srgb, var(--mint) 25%, transparent) 
 .card.drag { transition: none; cursor: grabbing }
 .card.under { transform: translateY(14px) scale(.94); opacity: .6; pointer-events: none }
 .card.fly { transition: transform .3s ease-out, opacity .3s; pointer-events: none; z-index: 3 }
-.card h2 { font-size: 26px; line-height: 31px; font-weight: 700; letter-spacing: -.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; flex: none }
+.card h2 { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.3px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; flex: none }
 .pay { font-size: 27px; line-height: 32px; font-weight: 700; color: var(--mint); letter-spacing: -.5px }
 .pay small { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--muted) }
 .pay.none { font-size: 16px; line-height: 22px; color: var(--muted); letter-spacing: 0 }
-.ava { width: 46px; height: 46px; border-radius: 15px; flex: none; display: grid; place-items: center; font: 700 16px "Instrument Sans", sans-serif; background: hsl(var(--h) 45% 32%); color: hsl(var(--h) 85% 88%) }
+.ava { width: 46px; height: 46px; border-radius: 15px; flex: none; display: grid; place-items: center; font: 700 16px "Be Vietnam Pro", sans-serif; background: hsl(var(--h) 45% 32%); color: hsl(var(--h) 85% 88%) }
 .chips { display: flex; flex-wrap: wrap; gap: 6px }
-.card .chips { max-height: 58px; overflow: hidden; flex: none }
-.chip { display: inline-flex; align-items: center; gap: 4px; background: #ffffff10; border-radius: 99px; padding: 5px 11px; font-size: 12px; line-height: 16px }
+.card .chips { max-height: 62px; overflow: hidden; flex: none }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: #ffffff10; border-radius: 99px; padding: 5px 12px; font-size: 13px; line-height: 18px }
 .chip svg { font-size: 10px; stroke-width: 3 }
 .chip.hit { background: #00E59926; color: #7DFFD0 }
-.gist { list-style: none; padding: 0; display: grid; gap: 9px; align-content: start; flex: 1; min-height: 0; overflow: hidden; mask-image: linear-gradient(#000 calc(100% - 24px), transparent) }
-.gist li { display: grid; grid-template-columns: 6px 1fr; gap: 11px; color: #D3DED6 }
-.gist li::before { content: ""; width: 6px; height: 6px; border-radius: 9px; background: hsl(var(--h) 60% 65%); margin-top: 8px }
-.gist span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
-.more { flex: none; text-align: center; font: 600 12px/16px "Instrument Sans", sans-serif; color: var(--muted) }
+.gist { list-style: none; padding: 0; margin-top: 2px; display: grid; gap: 13px; align-content: start; flex: 1; min-height: 0; overflow: hidden; }
+.gist li { display: grid; grid-template-columns: 6px 1fr; gap: 11px; color: #E3EBE5 }
+.gist li::before { content: ""; width: 6px; height: 6px; border-radius: 9px; background: hsl(var(--h) 60% 65%); margin-top: 10px }
+.gist span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.more { flex: none; text-align: center; font: 600 12px/16px "Be Vietnam Pro", sans-serif; color: var(--muted) }
 .note { display: flex; gap: 8px; background: #FCBA5B1F; color: #FFD9A0; border-radius: 14px; padding: 9px 12px; font-size: 13px; line-height: 19px }
-.stamp { position: absolute; top: 34%; font: 700 30px/1 "Instrument Sans", sans-serif; padding: 12px 18px; border-radius: 16px; border: 4px solid; opacity: 0; background: #0D1510CC; pointer-events: none }
+.stamp { position: absolute; top: 34%; font: 700 30px/1 "Be Vietnam Pro", sans-serif; padding: 12px 18px; border-radius: 16px; border: 4px solid; opacity: 0; background: #0D1510CC; pointer-events: none }
 .stamp.save { left: 22px; color: var(--mint); transform: rotate(-12deg) } .stamp.skip { right: 22px; color: var(--coral); transform: rotate(12deg) } .stamp.next { left: 50%; top: 60%; color: var(--text); transform: translateX(-50%) }
 #dock { flex: none; display: flex; justify-content: center; align-items: center; gap: 18px; padding: 12px 0 }
 #dock button { border-radius: 99px; padding: 0; width: 48px; height: 48px; font-size: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted) }
@@ -85,10 +85,10 @@ nav [aria-current] svg { fill: color-mix(in srgb, var(--mint) 25%, transparent) 
 .page > * { flex: none }
 .list { display: grid; gap: 10px }
 .box { background: var(--card); border-radius: 22px; padding: 18px; display: grid; gap: 12px }
-.box h2, .part h2 { font-size: 17px; line-height: 22px }
+.box h2 { font-size: 17px; line-height: 24px } .part h2 { font-size: 20px; line-height: 28px; color: var(--c, inherit) }
 .job { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; align-items: start; justify-content: stretch; text-align: left; border-radius: 22px; padding: 14px; background: var(--card) }
-.job .t { font-size: 16px; line-height: 21px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
-.job p { font-weight: 500; font-size: 13px; line-height: 19px }
+.job .t { font-size: 16px; line-height: 23px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.job p { font-weight: 500; font-size: 14px; line-height: 21px }
 .sets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
 .sets button { flex-direction: column; align-items: flex-start; gap: 8px; border-radius: 22px; background: radial-gradient(130% 120% at 0 0, hsl(var(--h) 45% 26%), transparent 80%), var(--card); padding: 16px; text-align: left; line-height: 19px }
 .sets svg { font-size: 17px; color: hsl(var(--h) 75% 72%) }
@@ -99,7 +99,7 @@ nav [aria-current] svg { fill: color-mix(in srgb, var(--mint) 25%, transparent) 
 .seg [aria-pressed=true] { background: var(--high); color: var(--mint) }
 .pick { border-radius: 99px; padding: 8px 15px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line) }
 .pick[aria-pressed=true] { background: var(--mint); color: #002112; box-shadow: none }
-input, select, textarea { font: 16px/22px Alata, sans-serif; /* dưới 16px thì iPhone tự phóng to khi gõ */ color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; min-width: 0; width: 100%; min-height: 48px }
+input, select, textarea { font: 16px/22px "Be Vietnam Pro", sans-serif; /* dưới 16px thì iPhone tự phóng to khi gõ */ color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; min-width: 0; width: 100%; min-height: 48px }
 .search { position: relative } .search svg { position: absolute; left: 15px; top: 14px; color: var(--muted); font-size: 15px } .search input { padding-left: 44px }
 
 /* Tấm trượt */
@@ -112,16 +112,16 @@ dialog::backdrop { background: #000A; animation: fade .25s }
 .grip button { background: var(--high); border-radius: 99px; padding: 0; width: 44px; font-size: 13px }
 .sheet { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 20px 24px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
 .sheet > * { flex: none }
-.sheet > h1 { font-size: 27px; line-height: 33px; letter-spacing: -.5px; overflow-wrap: anywhere }
-.part { display: grid; gap: 10px } .part ul { padding: 0; list-style: none; display: grid; gap: 9px }
-.part li { display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere; color: #D3DED6 }
-.part li::before { content: ""; width: 6px; height: 6px; border-radius: 9px; background: var(--c); margin-top: 8px }
-.part li.sub { display: block; font: 600 14px/20px "Instrument Sans", sans-serif; color: var(--text); margin-top: 4px } .part li.sub::before { display: none }
+.sheet > h1 { font-size: 25px; line-height: 34px; letter-spacing: -.5px; overflow-wrap: anywhere }
+.part { display: grid; gap: 14px; padding-top: 6px } .part ul { padding: 0; list-style: none; display: grid; gap: 14px }
+.part li { display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere; color: #E3EBE5 }
+.part li::before { content: ""; width: 6px; height: 6px; border-radius: 9px; background: var(--c); margin-top: 10px }
+.part li.sub { display: block; font: 600 16px/24px "Be Vietnam Pro", sans-serif; color: var(--text); margin-top: 4px } .part li.sub::before { display: none }
 summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted) }
 .bar { flex: none; display: flex; gap: 10px; padding: 12px 20px calc(12px + var(--safe)); border-top: 1px solid var(--line) }
 .bar .main { flex: 1; min-height: 52px; font-size: 16px } .bar .icon { width: 52px; min-height: 52px; padding: 0; font-size: 18px }
 .bar .on { color: var(--mint) } .bar .on svg { fill: currentColor }
-@media (max-height: 720px) { .card { padding: 17px; gap: 10px } .card h2 { font-size: 23px; line-height: 28px; -webkit-line-clamp: 2 } .pay { font-size: 23px; line-height: 28px } #dock { padding: 9px 0 } #dock .big { width: 58px; height: 58px } #toast { bottom: calc(142px + var(--safe)) } }
+@media (max-height: 720px) { .card { padding: 17px; gap: 10px } .card h2 { font-size: 21px; line-height: 28px; -webkit-line-clamp: 2 } .pay { font-size: 23px; line-height: 28px } #dock { padding: 9px 0 } #dock .big { width: 58px; height: 58px } #toast { bottom: calc(142px + var(--safe)) } }
 @media (prefers-reduced-motion: reduce) { *, *::before, ::backdrop { animation: none !important; transition: none !important } }
 </style>
 </head>
@@ -192,7 +192,7 @@ const ago = d => { const n = -days(d); return n <= 0 ? 'Hôm nay' : n === 1 ? 'H
 const left = d => { const n = days(d); return n < 0 ? 'Đã hết hạn' : n === 0 ? 'Hạn chót hôm nay' : `Còn ${n} ngày` }
 const num = n => n.toLocaleString('vi-VN', {maximumFractionDigits: 1})
 const pay = ({salary_min: a, salary_max: b}) => a && b ? (a === b ? num(a / 1e6) : `${num(a / 1e6)} – ${num(b / 1e6)}`) + ' triệu' : a ? `Từ ${num(a / 1e6)} triệu` : b ? `Đến ${num(b / 1e6)} triệu` : ''
-const exp = m => m == null ? null : m === 0 ? 'Không cần kinh nghiệm' : m < 12 ? `${m} tháng KN` : `${num(m / 12)} năm KN`
+const exp = m => m == null ? null : m === 0 ? 'Không cần kinh nghiệm' : m < 12 ? `${m} tháng kinh nghiệm` : `${num(m / 12)} năm kinh nghiệm`
 const hue = s => [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 360, 7)
 const FILLER = /^(công|ty|cổ|phần|tnhh|cp|mtv|một|thành|viên|tập|đoàn|chi|nhánh|the|company|co\.?,?|ltd\.?|jsc|-)$/i
 const initials = s => { const w = s.split(/\s+/).filter(x => /[\p{L}\p{N}]/u.test(x)), k = w.filter(x => !FILLER.test(x)); return (k.length ? k : w).slice(0, 2).map(x => x.match(/[\p{L}\p{N}]/u)[0]).join('').toUpperCase() }
@@ -225,13 +225,18 @@ const head = j => el('div', 'row', avatar(j), el('div', 'grow', el('p', 'b cut',
 const cards = new Map()
 function makeCard(j) {
   const why = j.hits.length ? null : j.why && el('p', 'muted', `Vì bạn hay lưu việc ${j.why}`)
-  const c = el('article', 'card', head(j), el('h2', '', j.title), payEl(j), chips(j, 4), odd(j), why, el('ul', 'gist', ...j.gist.map(g => el('li', '', el('span', '', g)))), el('p', 'more', 'Chạm để xem hết'),
+  const c = el('article', 'card', head(j), el('h2', '', j.title), payEl(j), chips(j, 3), odd(j), why, el('ul', 'gist', ...j.gist.map(g => el('li', '', el('span', '', g)))), el('p', 'more', 'Chạm để xem hết'),
     el('div', 'stamp save', 'LƯU'), el('div', 'stamp skip', 'BỎ QUA'), el('div', 'stamp next', 'TIN SAU'))
   c.style.setProperty('--h', hue(j.company))
   c.tabIndex = 0
   c.setAttribute('aria-label', `${j.title}, ${j.company}. Bấm Enter để xem chi tiết`)
   swipe(c, j)
   return c
+}
+function fit(c) {  // ý nào không vừa trọn thì ẩn, đừng cắt giữa câu
+  const ul = c.querySelector('.gist'), li = [...ul.children]
+  li.forEach(x => x.hidden = false)
+  while (li.length > 1 && ul.scrollHeight > ul.clientHeight + 1) li.pop().hidden = true
 }
 function render() {
   const on = tab === 'feed'
@@ -251,6 +256,7 @@ function render() {
     c.classList.toggle('under', !!i)
     c.inert = !!i
     c.style.zIndex = i ? 0 : 1
+    fit(c)
   })
   if (!show.length) $('deck').append(total ? el('div', 'ghost') : el('div', 'center', el('h2', '', open ? 'Hết tin hợp gu rồi' : 'Chưa có tin nào'),
     el('p', 'muted', open ? `Còn ${num(open)} tin đang mở ngoài bộ lọc của bạn.` : 'Chạy pipeline để tải tin.'), open ? btn('main', openGu, 'Nới bộ lọc') : null))
@@ -336,9 +342,15 @@ function swipe(c, j) {
 // --- Chi tiết
 const PART = {job: ['Làm gì', '#7DB8FF'], need: ['Cần gì', '#FCBA5B'], perk: ['Được gì', '#00E599'], firm: ['Về công ty', '#A9BAAE']}
 function partEl([kind, lines], many) {
-  const [name, color] = PART[kind], ul = el('ul', '', ...lines.map(t => el('li', t.length < 70 && (t.endsWith(':') || t === t.toUpperCase()) ? 'sub' : '', el('span', '', t))))
+  const [name, color] = PART[kind], ul = el('ul', '', ...lines.map(t => el('li', t.length < 70 && (t.endsWith(':') || t === t.toUpperCase()) ? 'sub' : '', el('span', '', t)))), items = [...ul.children].slice(6)
   const box = kind === 'firm' ? el('details', 'part', el('summary', 'b', name), ul) : el('section', 'part', el('h2', '', many ? name : 'Mô tả'), ul)
   box.style.setProperty('--c', color)
+  // Mục dài thì hiện 6 dòng đầu, còn lại bấm mới mở
+  if (kind !== 'firm' && items.length > 2) {
+    items.forEach(i => i.hidden = true)
+    const more = btn('', () => { items.forEach(i => i.hidden = false); more.remove() }, `Xem thêm ${items.length} dòng`)
+    box.append(more)
+  }
   return box
 }
 async function detail(id) {
@@ -507,6 +519,8 @@ onkeydown = e => {
   if (k) { e.preventDefault(); act(k) } else if (e.key === 'Enter' && e.target.classList?.contains('card')) detail(queue[0].id)
 }
 $('f-level').append(...Object.entries(LEVEL).map(([k, t]) => new Option(t, k)))
+document.fonts.ready.then(() => cards.forEach(fit))
+onresize = () => cards.forEach(fit)
 let typing
 $('q').oninput = () => { clearTimeout(typing); typing = setTimeout(() => search().catch(() => {}), 200) }
 $('f-level').onchange = $('f-city').onchange = () => search()

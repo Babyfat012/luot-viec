@@ -11,7 +11,7 @@ from statistics import median
 
 from etl.transform import fold
 
-from .digest import gist, sections
+from .digest import gist, nice_company, nice_title, sections
 
 STATES = ("skip", "save", "applied", "interview", "offer", "rejected")
 REASONS = {"salary": "Lương thấp", "far": "Xa quá", "exp": "Đòi kinh nghiệm cao", "field": "Không đúng ngành", "expired": "Tin hết hạn"}
@@ -68,6 +68,7 @@ class App:
                 j["urls"], j["it"] = {s["url"] for s in sources}, any(s["site"] == "itviec" for s in sources)
                 j["remote"] = "remote" in j["title"].lower() or (any(k in low for k in ("remote", "từ xa", "tại nhà", "from home")) and bool(REMOTE.search(low)))
                 j["find"], j["features"] = f" {fold(' '.join([j['title'], j['company'], *j['skills']]))}", features(j)
+                j["title"], j["company"] = nice_title(j["title"]), nice_company(j["company"])  # sau khi đã lập chỉ mục tìm kiếm bằng tên gốc
                 rows.append(j)
         finally:
             c.close()
@@ -192,7 +193,7 @@ class App:
     def feed_card(self, id, w):
         j = self.full(id)
         liked = max(j["skills"], key=lambda s: w["s:" + s.lower()], default=None)
-        return j | {"gist": gist(j.pop("text"), 5), "why": liked if liked and w["s:" + liked.lower()] >= 1 else None}
+        return j | {"gist": gist(j.pop("text")), "why": liked if liked and w["s:" + liked.lower()] >= 1 else None}
 
     # --- đánh dấu
 
