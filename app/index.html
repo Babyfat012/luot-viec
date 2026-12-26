@@ -12,9 +12,17 @@
 [hidden] { display: none !important }
 body { background: var(--bg); color: var(--text); font: 15px/22px Alata, sans-serif; height: 100dvh; max-width: 480px; margin: auto; display: flex; flex-direction: column; overflow: hidden }
 h1, h2, button, .btn, .chip, .b { font-family: "Instrument Sans", sans-serif; font-weight: 600 }
-header { padding: 16px 20px 8px; display: flex; justify-content: space-between }
+header { padding: 8px 20px; display: flex; align-items: center; gap: 8px }
+header .b { flex: 1 }
+header button { padding: 6px 12px; border-radius: 99px; font-size: 12px }
+.chip.hit, .pick[aria-pressed=true] { background: #005234; border-color: var(--mint); color: #BFFFD9 }
+.pick { border-radius: 99px; padding: 8px 14px }
+#gu { padding: 20px; display: grid; gap: 14px }
+#gu h2 { font-size: 16px; margin-top: 6px }
+#add { display: flex; gap: 8px }
+#add input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px }
 main { flex: 1; min-height: 0; padding: 0 20px 12px; display: flex; flex-direction: column }
-#card { flex: 1; min-height: 0; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; touch-action: none; user-select: none; cursor: grab }
+#card { flex: 1; min-height: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px; touch-action: none; user-select: none; cursor: grab }
 #card.fly { transition: transform .2s cubic-bezier(.2,0,0,1), opacity .2s }
 .row { display: flex; justify-content: space-between; gap: 12px }
 .row > :last-child { text-align: right; flex: none }
@@ -49,7 +57,7 @@ dialog { width: 100%; max-width: 480px; height: 100dvh; max-height: none; margin
 </style>
 </head>
 <body>
-<header><span class="b">⚡ Lướt Việc</span><span id="count" class="muted"></span></header>
+<header><span class="b">⚡ Lướt Việc</span><span id="count" class="muted" role="status"></span><button id="undo" hidden>↶ Hoàn tác</button><button id="open-gu">Chỉnh gu</button></header>
 <main>
   <article id="card" hidden></article>
   <div id="acts" class="acts" style="margin-top:12px" hidden>
@@ -62,6 +70,14 @@ dialog { width: 100%; max-width: 480px; height: 100dvh; max-height: none; margin
 </main>
 <nav aria-label="Điều hướng chính"><button id="tab-feed" aria-current="page">Lướt</button><button id="tab-saved">Đã lưu</button></nav>
 <dialog id="dlg" aria-label="Chi tiết việc làm"><div id="detail"></div><div class="bar"><button id="close">Đóng</button><a id="apply" class="btn main" target="_blank" rel="noopener noreferrer">Xem tin gốc và ứng tuyển ↗</a></div></dialog>
+<dialog id="gu-dlg" aria-label="Chỉnh gu"><div id="gu">
+  <h1>Chỉnh nhanh để lướt trúng việc</h1>
+  <h2>Bạn làm được gì?</h2><div id="g-skills" class="chips"></div>
+  <form id="add"><input id="add-in" aria-label="Thêm kỹ năng khác" placeholder="Kỹ năng khác, ví dụ FastAPI" maxlength="40"><button>Thêm</button></form>
+  <h2>Cấp bậc nào?</h2><div id="g-levels" class="chips"></div>
+  <h2>Ở đâu?</h2><div id="g-cities" class="chips"></div>
+  <p class="muted">Không chọn cấp bậc hoặc nơi làm nghĩa là lấy hết. Tin không ghi rõ vẫn hiện.</p>
+</div><div class="bar" style="grid-template-columns:1fr"><button id="gu-done" class="main">Bắt đầu lướt</button></div></dialog>
 <script>
 const $ = id => document.getElementById(id)
 // Dữ liệu tin là nội dung lấy từ web: chỉ gán qua textContent, không dùng innerHTML
@@ -69,7 +85,33 @@ const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (c
 const LEVEL = {intern: 'Thực tập', fresher: 'Fresher', junior: 'Junior', mid: 'Middle', senior: 'Senior', manager: 'Quản lý'}
 // marks: {id: {v: 'save' | 'skip', at, job?}}. Tin đã lưu giữ cả nội dung để còn xem được khi nguồn gỡ tin
 const marks = JSON.parse(localStorage.getItem('marks') || '{}')
-let queue = [], busy = false, tab = 'feed'
+// gu: những gì người dùng tự chọn. Phần học từ lưu/bỏ qua tính lại từ marks mỗi lần xếp hạng
+const gu = {skills: [], levels: [], cities: [], ...JSON.parse(localStorage.getItem('gu') || '{}')}
+const later = new Map()  // tin đã bấm "Tin sau" trong lần mở này: xếp xuống cuối
+let all = [], queue = [], busy = false, tab = 'feed', last = null
+
+const low = s => s.toLowerCase()
+function finder(skill) {
+  const short = skill.length <= 2  // "Go", "R", "AI": chỉ dò trong tên việc và phân biệt hoa thường, kẻo nhầm chữ thường gặp
+  const re = new RegExp(`(?<![\\p{L}\\p{N}+#])${skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}+#])`, short ? 'u' : 'iu')
+  return j => j.skills.some(s => low(s) === low(skill)) || re.test(short ? j.title : j.title + '\n' + j.text)
+}
+function match() {
+  const fs = gu.skills.map(s => [s, finder(s)])
+  for (const j of [...all, ...Object.values(marks).flatMap(m => m.job || [])]) j.hits = fs.filter(([, f]) => f(j)).map(([s]) => s)
+}
+function rank() {
+  const taste = {}
+  for (const m of Object.values(marks)) for (const s of m.job?.skills || m.skills || []) taste[low(s)] = (taste[low(s)] || 0) + (m.v === 'save' ? 1 : -.5)
+  for (const j of all) {
+    const t = j.skills.reduce((n, s) => n + (taste[low(s)] || 0), 0) / (j.skills.length || 1)
+    j.taste = Math.max(-3, Math.min(3, t))
+    j.score = 3 * j.hits.length + 2 * j.hits.filter(h => low(j.title).includes(low(h))).length + j.taste - (j.posted ? Math.min(30, -days(j.posted)) / 15 : 1)
+  }
+  queue = all.filter(j => !marks[j.id] && (!gu.levels.length || j.level === 'unknown' || gu.levels.includes(j.level))
+      && (!gu.cities.length || !j.cities.length || j.cities.some(c => gu.cities.includes(c))))
+    .sort((a, b) => (later.get(a.id) || 0) - (later.get(b.id) || 0) || b.score - a.score)
+}
 
 const days = d => Math.round((new Date(d + 'T00:00') - new Date().setHours(0, 0, 0, 0)) / 864e5)
 const ago = d => { const n = -days(d); return n <= 0 ? 'Đăng hôm nay' : `Đăng ${n} ngày trước` }
@@ -79,21 +121,23 @@ const pay = ({salary_min: a, salary_max: b}) => a && b ? (a === b ? tr(a) : `${t
 const exp = m => m == null ? null : m === 0 ? 'Không cần kinh nghiệm' : m < 12 ? `${m} tháng kinh nghiệm` : `${(m / 12).toLocaleString('vi-VN', {maximumFractionDigits: 1})} năm kinh nghiệm`
 
 function parts(j, full) {
-  const tags = [LEVEL[j.level], exp(j.months_exp), ...(full ? j.skills : j.skills.slice(0, 6))].filter(Boolean)
+  const tags = [LEVEL[j.level], exp(j.months_exp)].filter(Boolean)
+  const hits = j.hits || [], rest = j.skills.filter(s => !hits.some(h => low(h) === low(s)))
   const odd = ['intern', 'fresher'].includes(j.level) && j.months_exp >= 12
   return [
     el('div', 'row', el('div', '', el('p', 'b', j.company), el('p', 'muted', j.cities.join(', ') || 'Không ghi nơi làm')),
       el('div', '', j.posted && el('p', 'muted', ago(j.posted)), j.expires && el('p', 'amber', left(j.expires)))),
     el('h1', '', j.title),
     el('p', 'pay' + (j.salary_min || j.salary_max ? '' : ' none'), pay(j)),
-    tags.length ? el('div', 'chips', ...tags.map(t => el('span', 'chip', t))) : null,
+    hits.length ? el('p', 'b', `Khớp ${hits.length}/${gu.skills.length} kỹ năng của bạn`) : j.taste > .3 ? el('p', 'muted', 'Giống những tin bạn hay lưu') : null,
+    el('div', 'chips', ...hits.map(t => el('span', 'chip hit', '✓ ' + t)), ...[...tags, ...(full ? rest : rest.slice(0, 5))].map(t => el('span', 'chip', t))),
     odd ? el('p', 'note', `⚠ Để ý: ghi ${LEVEL[j.level]} nhưng đòi ${exp(j.months_exp)}`) : null,
     el('p', 'text', j.text),
   ].filter(Boolean)
 }
 
 function store() {
-  try { localStorage.setItem('marks', JSON.stringify(marks)) }
+  try { localStorage.setItem('marks', JSON.stringify(marks)); localStorage.setItem('gu', JSON.stringify(gu)) }
   catch { $('count').textContent = 'Bộ nhớ trình duyệt đầy, chưa lưu được' }
 }
 
@@ -102,17 +146,18 @@ function render() {
   $('card').hidden = $('acts').hidden = !(feed && j)
   $('empty').hidden = !feed || !!j
   $('saved').hidden = feed
+  $('undo').hidden = !feed || !last
   for (const t of ['feed', 'saved']) t === tab ? $('tab-' + t).setAttribute('aria-current', 'page') : $('tab-' + t).removeAttribute('aria-current')
   $('count').textContent = feed && j ? `${queue.length} tin` : ''
   if (feed && j) $('card').replaceChildren(...parts(j))
-  if (feed && !j) $('empty').textContent = 'Hết tin mới rồi. Chạy ETL để lấy thêm tin.'
+  if (feed && !j) $('empty').textContent = all.some(j => !marks[j.id]) ? 'Hết tin hợp gu. Bấm "Chỉnh gu" để nới bộ lọc.' : 'Hết tin mới rồi. Chạy ETL để lấy thêm tin.'
   if (!feed) {
     const list = Object.entries(marks).filter(([, m]) => m.v === 'save').sort((a, b) => b[1].at - a[1].at)
     $('saved').replaceChildren(...list.map(([id, {job}]) => {
       const open = el('button', '', job.title, el('p', 'muted', `${job.company} • ${pay(job)}${job.expires ? ' • ' + left(job.expires) : ''}`))
       const del = el('button', '', 'Bỏ lưu')
       open.onclick = () => detail(job)
-      del.onclick = () => { delete marks[id]; store(); if (!queue.some(q => q.id === id)) queue.push(job); render() }
+      del.onclick = () => { delete marks[id]; if (last === id) last = null; store(); rank(); render() }
       return el('div', 'item', open, del)
     }))
     if (!list.length) $('saved').append(el('p', 'muted', 'Chưa lưu tin nào.'))
@@ -127,13 +172,15 @@ function act(kind) {
   card.style.transform = {save: 'translateX(120%) rotate(8deg)', skip: 'translateX(-120%) rotate(-8deg)', next: 'translateY(-110%)'}[kind]
   card.style.opacity = 0
   setTimeout(() => {
-    const j = queue.shift()
-    if (kind === 'next') queue.push(j)  // chưa quyết: đưa xuống cuối
-    else { marks[j.id] = {v: kind, at: Date.now(), ...(kind === 'save' && {job: j})}; store() }
+    const j = queue[0]
+    if (kind === 'next') later.set(j.id, Date.now())
+    else { marks[j.id] = {v: kind, at: Date.now(), ...(kind === 'save' ? {job: j} : {skills: j.skills})}; last = j.id }
+    rank()
     card.classList.remove('fly')
     card.style.transform = card.style.opacity = ''
     busy = false
     render()
+    if (kind !== 'next') store()
   }, 200)
 }
 
@@ -158,15 +205,48 @@ $('card').onpointerup = e => {
 $('card').onpointercancel = () => { from = null; $('card').style.transform = '' }
 for (const k of ['save', 'skip', 'next']) $(k).onclick = () => act(k)
 $('more').onclick = () => detail(queue[0])
+$('undo').onclick = () => {
+  if (busy || !last) return
+  delete marks[last]
+  const id = last
+  last = null
+  store(); rank()
+  queue.sort((a, b) => (b.id === id) - (a.id === id))  // tin vừa hoàn tác quay lại đầu
+  render()
+}
+const common = (xs, n) => Object.entries(xs.reduce((m, x) => (m[x] = (m[x] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0])
+function picks(box, key, options, label = x => x) {
+  $(box).replaceChildren(...options.map(o => {
+    const b = el('button', 'pick', label(o))
+    b.setAttribute('aria-pressed', gu[key].includes(o))
+    b.onclick = () => { gu[key] = gu[key].includes(o) ? gu[key].filter(x => x !== o) : [...gu[key], o]; b.setAttribute('aria-pressed', gu[key].includes(o)) }
+    return b
+  }))
+}
+function guForm() {
+  picks('g-skills', 'skills', [...new Set([...gu.skills, ...common(all.filter(j => j.it).flatMap(j => j.skills), 24)])])
+  picks('g-levels', 'levels', Object.keys(LEVEL), l => LEVEL[l])
+  picks('g-cities', 'cities', [...new Set([...gu.cities, ...common(all.flatMap(j => j.cities), 6)])])
+}
+$('open-gu').onclick = () => { if (!busy) { guForm(); $('gu-dlg').showModal() } }
+$('add').onsubmit = e => {
+  e.preventDefault()
+  const v = $('add-in').value.trim()
+  if (v && !gu.skills.some(s => low(s) === low(v))) gu.skills = [...gu.skills, v]
+  $('add-in').value = ''
+  guForm()
+}
+$('gu-done').onclick = () => $('gu-dlg').close()
+$('gu-dlg').onclose = () => { later.clear(); store(); match(); rank(); render() }
 $('close').onclick = () => $('dlg').close()
 for (const t of ['feed', 'saved']) $('tab-' + t).onclick = () => { if (!busy) { tab = t; render() } }
 onkeydown = e => {
   const k = {ArrowRight: 'save', ArrowLeft: 'skip', ArrowUp: 'next'}[e.key]
-  if (k && tab === 'feed' && !e.repeat && !$('dlg').open) { e.preventDefault(); act(k) }
+  if (k && tab === 'feed' && !e.repeat && !document.querySelector('dialog[open]')) { e.preventDefault(); act(k) }
 }
 
 fetch('/api/jobs').then(async r => { if (!r.ok) throw Error(await r.text()); return r.json() })
-  .then(js => { queue = js.filter(j => !marks[j.id]); render() })
+  .then(js => { all = js; match(); rank(); render(); if (!localStorage.getItem('gu')) $('open-gu').click() })
   .catch(e => { $('empty').textContent = 'Không tải được tin: ' + e.message })
 </script>
 </body>

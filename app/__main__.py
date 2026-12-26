@@ -15,9 +15,10 @@ def jobs(path=DATA / "jobs.db"):
     c = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True, timeout=10)
     c.row_factory = sqlite3.Row
     try:
-        rows = c.execute("""SELECT id,title,company,cities,salary_min,salary_max,months_exp,level,skills,posted,expires,text,url FROM jobs
+        rows = c.execute("""SELECT id,title,company,cities,salary_min,salary_max,months_exp,level,skills,posted,expires,text,url,
+            sources LIKE '%"itviec"%' AS it FROM jobs
             WHERE expires IS NULL OR expires >= date('now','localtime') 
-            ORDER BY sources LIKE '%"itviec"%' DESC, posted DESC, id LIMIT 1000""").fetchall()
+            ORDER BY it DESC, posted DESC, id LIMIT 1000""").fetchall()
     finally:
         c.close()
     return [{**dict(r), "cities": json.loads(r["cities"]), "skills": json.loads(r["skills"])} for r in rows]
