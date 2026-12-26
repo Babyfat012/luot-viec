@@ -4,12 +4,12 @@ App lướt tin tuyển dụng như TikTok: học gu người dùng rồi xếp 
 
 - `etl/`: gom và chuẩn hóa tin (đã chạy được, mô tả bên dưới).
 - `design/`: 11 màn hình từ Stitch và `design-system.md`. Mở `design/onboarding/Onboarding.html` bằng trình duyệt (cần mạng).
-- App: chưa có.
+- `app/`: màn Lướt và Đã lưu, chạy trên máy cá nhân. `python3 -m app` rồi mở http://127.0.0.1:8000.
 
 ## Lộ trình
 
 1. Tải ITviec và API công ty: `python3 -m etl run --sites itviec,ats`. Kiểm tra bằng `python3 -m etl report`.
-2. Làm màn Lướt chạy trên máy cá nhân với bảng `jobs`: vuốt, lưu, bỏ qua, xem chi tiết.
+2. (xong) Màn Lướt chạy với bảng `jobs`: vuốt, lưu, bỏ qua, xem chi tiết.
 3. Xếp hạng bằng điểm theo kỹ năng, cấp bậc, nơi làm và lịch sử lưu/bỏ qua.
 4. Tải nốt JobsGO, VietnamWorks; rút kỹ năng từ mô tả cho JobsGO và API công ty (hai nguồn này không có sẵn).
 5. Đặt lịch chạy ETL mỗi ngày.
@@ -38,7 +38,7 @@ python3 -m etl run                      # cả 3 bước
 python3 -m etl extract --sites itviec   # từng bước, từng nguồn
 python3 -m etl transform && python3 -m etl load   # sửa luật xong thì chạy lại, không cần tải lại
 python3 -m etl report
-python3 -m unittest tests.test_etl
+python3 -m unittest discover -s tests -t .
 ```
 
 Chỉ dùng thư viện chuẩn của Python 3.12+. Dữ liệu ở `data/jobs.db` (SQLite). Đứt giữa chừng thì chạy lại, nó làm tiếp.
