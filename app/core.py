@@ -1,4 +1,5 @@
 """Phần lõi: đọc bảng jobs, chấm điểm theo gu, tìm kiếm, lưu trạng thái người dùng. Không dính tới HTTP."""
+import heapq
 import json
 import re
 import sqlite3
@@ -9,6 +10,8 @@ from pathlib import Path
 from statistics import median
 
 from etl.transform import fold
+
+from .digest import gist, sections
 
 STATES = ("skip", "save", "applied", "interview", "offer", "rejected")
 REASONS = {"salary": "Lương thấp", "far": "Xa quá", "exp": "Đòi kinh nghiệm cao", "field": "Không đúng ngành", "expired": "Tin hết hạn"}
@@ -110,6 +113,11 @@ class App:
             return None
         return out | {"state": m and m["state"], "note": m["note"] if m else ""}
 
+    def view(self, id):
+        """Cho trang chi tiết: mô tả đã chia phần."""
+        if j := self.full(id):
+            return {k: v for k, v in j.items() if k != "text"} | {"sections": sections(j["text"])}
+
     # --- gu và điểm
 
     def pref(self, k, default):
@@ -168,7 +176,7 @@ class App:
         return s - min(30, max(0, age)) / 15
 
     def feed(self, later=(), first=None):
-        """Tin nên xem tiếp theo. later: id các tin đã bấm "Tin sau", xếp xuống cuối."""
+        """3 tin nên xem tiếp theo. later: id các tin đã bấm "Tin sau", xếp xuống cuối. first: tin đang hiện, giữ ở đầu."""
         gu, (w, rules) = self.gu(), self.taste()
         rows = self.open_rows()
         done = self.user.execute("SELECT id,url FROM marks").fetchall()
@@ -177,10 +185,14 @@ class App:
         fit = [j for j in rows if j["id"] not in ids and not (urls & j["urls"])
                and (not levels or j["level"] == "unknown" or j["level"] in levels) and (not cities or not j["cities"] or cities & set(j["cities"]))]
         if not fit:
-            return {"job": None, "total": 0, "open": len(rows)}
-        best = min(fit, key=lambda j: (j["id"] != first, order.get(j["id"], 0), -self.score(j, gu, w, rules), j["id"]))
-        why = max((f for f in best["features"] if f.startswith("s:") and w[f] >= 1), key=lambda f: w[f], default=None)
-        return {"job": self.full(best["id"]) | {"why": next((s for s in best["skills"] if why == "s:" + s.lower()), None)}, "total": len(fit), "open": len(rows)}
+            return {"jobs": [], "total": 0, "open": len(rows)}
+        best = heapq.nsmallest(3, fit, key=lambda j: (j["id"] != first, order.get(j["id"], 0), -self.score(j, gu, w, rules), j["id"]))
+        return {"jobs": [self.feed_card(j["id"], w) for j in best], "total": len(fit), "open": len(rows)}
+
+    def feed_card(self, id, w):
+        j = self.full(id)
+        liked = max(j["skills"], key=lambda s: w["s:" + s.lower()], default=None)
+        return j | {"gist": gist(j.pop("text"), 5), "why": liked if liked and w["s:" + liked.lower()] >= 1 else None}
 
     # --- đánh dấu
 

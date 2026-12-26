@@ -14,7 +14,19 @@ Hiện chỉ dùng trên máy cá nhân. Mở công khai thì phải giải quy�
 2. (xong) Pipeline Airflow chạy mỗi ngày.
 3. Tải nốt VietnamWorks, JobsGO, ITviec.
 4. (xong) App: lọc và xếp hạng trên toàn bộ tin, Khám phá, Tôi, lý do bỏ qua, theo dõi ứng tuyển.
-5. Dùng trên điện thoại, đăng nhập, triển khai.
+5. (đang làm) Dùng trên điện thoại qua Tailscale.
+6. Mở cho người khác: đăng nhập, triển khai, điều khoản nguồn tin.
+
+## Mở trên điện thoại
+
+Máy tính phải bật. Điện thoại và máy tính đăng nhập cùng một tài khoản Tailscale.
+
+1. Cài app Tailscale trên điện thoại, đăng nhập, bật kết nối.
+2. Trên máy tính: `sudo tailscale serve --bg 8000`. Lần đầu nó in ra một link để bật HTTPS, mở link đó và đồng ý.
+3. Chạy `python3 -m app --tailscale`, rồi mở địa chỉ `https://...ts.net` nó in ra bằng trình duyệt trên điện thoại.
+4. Chọn "Thêm vào màn hình chính".
+
+App chỉ nhận đúng tài khoản Tailscale của máy này. Tắt: `sudo tailscale serve --https=443 off`. Đừng dùng `tailscale funnel`, lệnh đó mở ra internet.
 
 ## Pipeline Airflow
 

@@ -2,7 +2,9 @@ import json
 import tempfile
 import unittest
 
+from app.__main__ import allowed
 from app.core import App, finder
+from app.digest import gist, sections
 from etl import db
 
 BASE = dict(company="ABC", cities=["Hà Nội"], salary_min=None, salary_max=None, months_exp=12, level="junior", skills=[], industry="[]", posted="2026-12-20", expires="2099-01-01", text="Mô tả")
@@ -32,16 +34,16 @@ class T(unittest.TestCase):
 
     def order(self):
         out, later = [], []
-        while (j := self.a.feed(later)["job"]) and j["id"] not in later:
-            later.append(j["id"])
-            out.append(j["id"])
+        while (js := self.a.feed(later)["jobs"]) and js[0]["id"] not in later:
+            later.append(js[0]["id"])
+            out.append(js[0]["id"])
         return out
 
     def test_loc_va_xep_hang(self):
         self.put(cu={"expires": "2000-01-01"}, xa={"cities": ["Hà Nam"]}, sep={"level": "manager"}, khongro={"level": "unknown", "cities": []}, py={"text": "Cần Python."}, thuong={})
         self.a.set_gu({"skills": ["Python"], "levels": ["junior"], "cities": ["Hà Nội"]})
         self.assertEqual(self.order(), ["py", "khongro", "thuong"])
-        self.assertEqual(self.a.feed()["job"]["hits"], ["Python"])
+        self.assertEqual(self.a.feed()["jobs"][0]["hits"], ["Python"])
 
     def test_hoc_gu(self):
         self.put(a={"skills": ["Java"]}, b={"skills": ["Java"]}, c={"skills": ["Excel"]}, d={"skills": ["Excel"]})
@@ -83,7 +85,35 @@ class T(unittest.TestCase):
         self.assertEqual(self.a.import_old({"skills": ["SQL"]}, old), 2)
         self.assertEqual(self.a.import_old({"skills": ["Java"]}, old), 0)
         self.assertEqual(self.a.gu()["skills"], ["SQL"])
-        self.assertIsNone(self.a.feed()["job"])
+        self.assertEqual(self.a.feed()["jobs"], [])
+
+    def test_ai_duoc_vao(self):
+        me, host = ("may.ts.net", "toi@x.vn"), {"Host": "may.ts.net"}
+        login = "Tailscale-User-Login"
+        for headers, owner, want in [({"Host": "127.0.0.1:8000"}, None, 1), (host | {login: me[1]}, me, 1), (host | {login: "khac@x.vn"}, me, 0), (host, me, 0), (host | {login: me[1]}, None, 0),
+                                     ({"Host": "evil.com", login: me[1]}, me, 0), ({"Host": "localhost", login: "khac@x.vn"}, me, 0), ({}, me, 0)]:
+            self.assertEqual(allowed(headers, owner), bool(want), (headers, owner))
+
+    def test_giu_tin_dang_hien(self):
+        self.put(a={"skills": ["Java"]}, b={}, c={}, d={})
+        self.a.set_gu({"skills": ["Java"]})
+        self.assertEqual([j["id"] for j in self.a.feed(first="c")["jobs"]], ["c", "a", "b"])
+
+    def test_chia_phan_va_rut_y(self):
+        text = """Công ty ABC là đơn vị hàng đầu về phần mềm tại Việt Nam
+Mô tả công việc:
+- Xây dựng API cho hệ thống thanh toán
+NHIỆM VỤ CHÍNH CỦA VỊ TRÍ NÀY LÀ:
+• Viết test và tài liệu cho các dịch vụ (gồm cả dịch vụ cũ
+Yêu cầu công việc
+1. Có 2 năm kinh nghiệm Python trở lên
+Quyền lợi được hưởng
+Thưởng tháng 13"""
+        parts = dict(sections(text))
+        self.assertEqual(parts["need"], ["Có 2 năm kinh nghiệm Python trở lên"])
+        self.assertEqual(parts["perk"], ["Thưởng tháng 13"])
+        self.assertEqual(gist(text), ["Xây dựng API cho hệ thống thanh toán", "Viết test và tài liệu cho các dịch vụ (gồm cả dịch vụ cũ", "Có 2 năm kinh nghiệm Python trở lên"])
+        self.assertEqual((sections(""), gist("")), ([], []))
 
     def test_khop_ky_nang(self):
         for skill, s, want in [("Java", "JavaScript", 0), ("C", "C# dev", 0), ("Go", "go home", 0), ("Go", "Go dev", 1), ("C++", "C++ dev", 1), (".NET", ".NET dev", 1), ("python", "biết Python.", 1)]:
