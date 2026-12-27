@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from statistics import median
 
+from etl.db import text_hash
 from etl.transform import fold
 
 from .digest import nice_company, nice_title, sections
@@ -48,7 +49,7 @@ def in_place(j, cities):
 class App:
     # ponytail: giữ mọi tin (không kèm mô tả) trong RAM và chấm điểm lại từ đầu mỗi lần. Ổn với vài chục nghìn tin và một người dùng
     def __init__(self, jobs_db, user_db):
-        self.jobs_db, self.version, self.rows, self.by_id, self.hits = Path(jobs_db), None, [], {}, {}
+        self.jobs_db, self.version, self.rows, self.by_id, self.hits, self.read_to = Path(jobs_db), None, [], {}, {}, 0
         self.user = sqlite3.connect(user_db, check_same_thread=False)  # server khóa để mỗi lúc một request
         self.user.row_factory = sqlite3.Row
         self.user.executescript(USER_SCHEMA)
@@ -68,21 +69,39 @@ class App:
         try:
             version = c.execute("SELECT max(rowid) FROM runs WHERE stage='load'").fetchone()[0]
             if self.rows and version == self.version:
-                return
+                return self.learn(c)
             rows = []
             for r in c.execute("SELECT * FROM jobs"):
                 j = dict(r)
-                low = (j.pop("text") or "").lower()
+                body = j.pop("text") or ""
+                low, j["hash"] = body.lower(), text_hash(body)
                 j["cities"], j["skills"], sources = json.loads(j["cities"]), json.loads(j["skills"]), json.loads(j.pop("sources"))
                 j["urls"], j["it"] = {s["url"] for s in sources}, any(s["site"] == "itviec" for s in sources)
                 j["remote"] = "remote" in j["title"].lower() or (any(k in low for k in ("remote", "từ xa", "tại nhà", "from home")) and bool(REMOTE.search(low)))
-                j["find"], j["features"] = f" {fold(' '.join([j['title'], j['company'], *j['skills']]))}", features(j)
+                j["words"] = f"{j['title']} {j['company']}"
+                j["find"], j["features"] = f" {fold(' '.join([j['words'], *j['skills']]))}", features(j)
                 j["field"] = field(j["title"], j["it"])
                 j["title"], j["company"] = nice_title(j["title"]), nice_company(j["company"])  # sau khi đã lập chỉ mục tìm kiếm bằng tên gốc
                 rows.append(j)
+            self.version, self.rows, self.by_id, self.hits, self.read_to = version, rows, {j["id"]: j for j in rows}, {}, 0
+            self.learn(c)
         finally:
             c.close()
-        self.version, self.rows, self.by_id, self.hits = version, rows, {j["id"]: j for j in rows}, {}
+
+    def learn(self, c):
+        """Lấy thêm những tin model vừa đọc xong: kỹ năng, cấp bậc, số năm của nó thay cho cái đoán bằng luật. Tin đã đổi nội dung thì bỏ qua."""
+        for r in c.execute("SELECT rowid,job_id,text_hash,result FROM llm WHERE rowid>? ORDER BY rowid", (self.read_to,)):
+            self.read_to, j, ai = r["rowid"], self.by_id.get(r["job_id"]), json.loads(r["result"])
+            if not j or j["hash"] != r["text_hash"]:
+                continue
+            j["skills"] = ai["skills"] or j["skills"]
+            j["level"] = ai["level"]["value"] if ai["level"] else j["level"]
+            j["months_exp"] = round(ai["years_min"]["value"] * 12) if ai["years_min"] else j["months_exp"]
+            j["find"], j["features"] = f" {fold(' '.join([j['words'], *j['skills']]))}", features(j)
+            for s in j["skills"]:
+                for k in self.hits:
+                    if k.lower() == s.lower():
+                        self.hits[k].add(j["id"])
 
     def open_rows(self):
         self.refresh()
@@ -125,9 +144,14 @@ class App:
         return out | {"state": m and m["state"], "note": m["note"] if m else "", "meet": m["meet"] if m else ""}
 
     def view(self, id):
-        """Cho trang chi tiết: mô tả đã chia phần."""
+        """Cho trang chi tiết: mô tả đã chia phần, kèm bản model đọc nếu có."""
         if j := self.full(id):
-            return {k: v for k, v in j.items() if k != "text"} | {"sections": sections(j["text"])}
+            c = self.db()
+            try:
+                r = c.execute("SELECT result FROM llm WHERE job_id=? AND text_hash=?", (id, text_hash(j["text"]))).fetchone()
+            finally:
+                c.close()
+            return {k: v for k, v in j.items() if k != "text"} | {"sections": sections(j["text"]), "ai": json.loads(r[0]) if r else None}
 
     # --- gu và điểm
 

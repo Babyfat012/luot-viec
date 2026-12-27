@@ -1,4 +1,5 @@
 """Một file SQLite, 3 tầng: raw (nguyên bản) -> stg (đã chuẩn hóa) -> jobs (đã gộp trùng, app đọc bảng này)."""
+import hashlib
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,8 +16,14 @@ CREATE TABLE IF NOT EXISTS stg(
 CREATE TABLE IF NOT EXISTS jobs(
   id TEXT PRIMARY KEY, title TEXT, company TEXT, cities TEXT, salary_min INT, salary_max INT, months_exp INT, level TEXT,
   skills TEXT, industry TEXT, posted TEXT, expires TEXT, text TEXT, url TEXT, sources TEXT);
+CREATE TABLE IF NOT EXISTS llm(job_id TEXT PRIMARY KEY, text_hash TEXT NOT NULL, model TEXT NOT NULL, at TEXT NOT NULL, result TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS runs(at TEXT, stage TEXT, site TEXT, listed INT, good INT, bad INT, note TEXT);
 """
+
+
+def text_hash(text):
+    """Để biết tin đã đổi nội dung từ lần model đọc."""
+    return hashlib.sha1((text or "").encode()).hexdigest()
 
 
 def now():

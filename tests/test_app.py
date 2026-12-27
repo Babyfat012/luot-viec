@@ -56,6 +56,22 @@ class T(unittest.TestCase):
         self.a.reset_taste()
         self.assertFalse(self.a.taste()[0])
 
+    def test_ban_model_doc(self):
+        self.put(a={"skills": ["engineer"], "level": "unknown", "text": "Cần dbt"}, b={"text": "Mới"})
+        self.a.feed()
+        ai = {"summary": "Làm dữ liệu.", "must": [], "nice": [], "skills": ["dbt"], "level": {"value": "senior", "quote": "x"}, "years_min": {"value": 1.5, "quote": "x"}, "watch_out": []}
+        for id, text in (("a", "Cần dbt"), ("b", "Bản cũ")):  # b đã đổi nội dung sau khi model đọc
+            self.c.execute("INSERT INTO llm VALUES(?,?,'m','',?)", (id, db.text_hash(text), json.dumps(ai)))
+        self.c.commit()
+        jobs = {j["id"]: j for j in self.a.feed()["jobs"]}
+        self.assertEqual((jobs["a"]["skills"], jobs["a"]["level"], jobs["a"]["months_exp"]), (["dbt"], "senior", 18))
+        self.assertEqual((jobs["b"]["skills"], jobs["b"]["level"]), ([], "junior"))
+        self.assertEqual(self.a.search("dbt")["total"], 1)
+        self.assertEqual(self.a.view("a")["ai"]["summary"], "Làm dữ liệu.")
+        self.assertIsNone(self.a.view("b")["ai"])
+        self.a.mark("a", "save")
+        self.assertNotIn("ai", self.a.full("a"))
+
     def test_ly_do_bo_qua(self):
         self.put(a={"salary_max": 5_000_000}, b={"salary_max": 5_000_000}, c={"salary_max": 20_000_000}, d={})
         self.a.mark("a", "skip", "salary")

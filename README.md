@@ -77,6 +77,14 @@ python3 -m unittest discover -s tests -t .
 
 Chỉ dùng thư viện chuẩn của Python 3.12+. Dữ liệu ở `data/jobs.db` (SQLite). Đứt giữa chừng thì chạy lại, nó làm tiếp.
 
+## Đọc tin bằng Qwen
+
+`etl/llm.sh` cho Qwen trên FPT Cloud đọc từng tin: tóm tắt, yêu cầu bắt buộc, điểm cộng, kỹ năng, "Để ý". Kết quả nằm ở bảng `llm`, `etl load` không đụng tới. App dùng kết quả này nếu có, không thì dùng `app/digest.py`.
+
+- Chỉ gửi nội dung tin tuyển dụng. Yêu cầu, số năm và "Để ý" phải kèm câu trích có thật trong tin, không có thì bị loại. Câu trích đúng vẫn có thể bị hiểu sai.
+- Tự dừng lúc 23:00 ngày 28/12/2026 hoặc khi giá khác $0. Chưa đọc được giá thì ngừng gọi, 5 phút sau xem lại.
+- Chạy lại là làm tiếp, chỉ đọc tin mới hoặc tin đã đổi nội dung.
+
 ## Khi nào nó tự dừng
 
 - Nguồn trả 401/403/429/503 hoặc trang chờ: dừng nguồn đó, không vượt chặn.

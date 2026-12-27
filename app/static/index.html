@@ -92,14 +92,14 @@ textarea { resize: none; display: block }
 dialog { width: 100%; max-width: 480px; max-height: none; margin: auto auto 0; padding: 0; border: 0; background: var(--bg); color: var(--text); overflow: hidden; overscroll-behavior: contain }
 dialog[open] { display: flex; flex-direction: column; animation: up .32s var(--ease) } dialog::backdrop { background: #16181666; animation: fade .25s }
 @keyframes up { from { transform: translateY(100%) } } @keyframes fade { from { opacity: 0 } }
-.full { height: 100dvh } #dlg { height: calc(100dvh - 12px); border-radius: 28px 28px 0 0 } #mini { background: #fff; border-radius: 28px 28px 0 0; max-height: calc(100dvh - 40px) }
+.full { height: 100dvh } #dlg { height: calc(100dvh - 12px); border-radius: 28px 28px 0 0 } #mini { background: #fff; box-shadow: 0 160px #fff; border-radius: 28px 28px 0 0; max-height: calc(100dvh - 40px) }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none }
 .grip { flex: none; height: 24px; display: grid; place-items: center; touch-action: none; cursor: grab } .grip::before { content: ""; width: 40px; height: 4px; border-radius: 9px; background: #16181626 }
 #dlg .grip { position: absolute; z-index: 2; inset: 0 72px auto 0; height: 60px; place-items: start center; padding: 10px 0 0 72px } #d-close { position: absolute; z-index: 2; top: 16px; right: 16px }
 #detail > .pic { width: 100%; height: 220px } #detail > .txt { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px }
 #detail ul { list-style: none; padding: 0; display: grid; gap: 12px } #detail li { display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere } #detail li::before { content: ""; width: 6px; height: 6px; border-radius: 9px; background: var(--green); margin-top: 9px } #detail li.sub { display: block; font-weight: 600 } #detail li.sub::before { display: none }
 summary { cursor: pointer; font-weight: 700; min-height: 24px } details[open] summary { margin-bottom: 12px }
-.warn { background: #FBF0DC; color: #6B4700; border-radius: 16px; padding: 12px 16px }
+.warn { background: #FBF0DC; color: #6B4700; border-radius: 16px; padding: 12px 16px } .box.note { background: #FBF0DC; color: #6B4700; box-shadow: none } .box.note .muted { color: #7A5A1A }
 .bar { flex: none; display: flex; gap: 12px; padding: 12px 24px calc(16px + var(--safe)) } .bar .main { flex: 1; min-height: 56px } .bar .round { width: 56px; min-height: 56px } .bar .on { color: var(--green) } .bar .on svg { fill: currentColor }
 #mini .scroll { padding: 8px 24px calc(20px + var(--safe)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start }
 #mini .danger { background: var(--red); color: #fff }
@@ -356,6 +356,13 @@ function fitBox(j) {
   return el('section', 'box', el('div', 'row', el('h2', 'grow', j.hits.length ? 'Hợp với bạn' : 'Kỹ năng'), j.hits.length > 0 && el('span', 's green', `Khớp ${j.hits.length}/${j.hits.length + rest.length} kỹ năng`)),
     el('div', 'chips', ...j.hits.map(t => el('span', 'chip hit', t, icon('check'))), ...rest.slice(0, 8).map(t => el('span', 'chip', t))))
 }
+// Bản model đọc: tóm tắt, điều cần để ý, yêu cầu. Mô tả gốc gấp lại bên dưới để đối chiếu
+function aiEls(j) {
+  const a = j.ai, list = (t, xs) => xs.length > 0 && el('section', 'box', el('h2', '', t), el('ul', '', ...xs.map(x => el('li', '', el('span', '', x)))))
+  return [el('section', 'box', el('h2', '', 'Tóm tắt'), el('p', '', a.summary), el('p', 's muted', 'AI đọc giúp, có thể sai. Xem mô tả gốc ở cuối.')),
+    a.watch_out.length > 0 && el('section', 'box note', el('h2', '', 'Để ý'), ...a.watch_out.map(x => el('div', '', el('p', '', x.text), el('p', 's muted', `Tin ghi: “${x.quote}”`)))),
+    list('Bắt buộc', a.must.map(x => x.text)), list('Có thì tốt', a.nice)]
+}
 async function detail(id) {
   const j = openJob = await api('job?id=' + encodeURIComponent(id)), track = btn('box', () => statusSheet(j, changed))
   track.style.cssText = 'border-radius:28px;text-align:left;gap:4px'
@@ -373,15 +380,22 @@ async function detail(id) {
   const go = () => {
     if (!/^https?:\/\//.test(j.url)) return say('Tin này không có link gốc')
     window.open(j.url, '_blank', 'noopener,noreferrer')
-    if (!['applied', 'interview', 'offer', 'rejected'].includes(j.state)) setTimeout(() => $('dlg').open && mini('Bạn nộp đơn chưa?', `${j.title} · ${j.company}`,  // nằm chờ sẵn lúc quay lại
-      btn('main wide', () => { closeMini(); set('applied') }, 'Rồi, chuyển sang Đã nộp'), btn('wide', () => { closeMini(); if (!kept()) set('save') }, 'Chưa, giữ ở Đã lưu')), 500)
+    if (['applied', 'interview', 'offer', 'rejected'].includes(j.state)) return
+    const ask = () => $('dlg').open && openJob === j && mini('Bạn nộp đơn chưa?', `${j.title} · ${j.company}`,
+      btn('main wide', () => { closeMini(); set('applied') }, 'Rồi, chuyển sang Đã nộp'), btn('wide', () => { closeMini(); if (!kept()) set('save') }, 'Chưa, giữ ở Đã lưu'))
+    // Trang gốc đang che app thì chờ quay lại mới hỏi: mở khung lúc bị che, iPhone có thể tính sai chỗ
+    setTimeout(() => {
+      if (!document.hidden) return ask()
+      const back = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', back); setTimeout(ask, 300) } }
+      document.addEventListener('visibilitychange', back)
+    }, 500)
   }
   $('apply').onclick = go
   const many = j.sections.filter(([k]) => k !== 'firm').length > 1, facts = [LEVEL[j.level], exp(j.months_exp), j.expires && left(j.expires)].filter(Boolean)
   $('detail').replaceChildren(pic(j.field), el('div', 'txt',
     el('div', 'list', el('div', '', el('h1', '', j.title), el('p', 'muted', `${j.company} · ${j.cities.join(', ') || 'Chưa ghi nơi làm'}${j.remote ? ' · Có làm từ xa' : ''}`)), payEl(j), facts.length > 0 && el('div', 'chips', ...facts.map(t => el('span', 'chip', t)))),
     ['intern', 'fresher'].includes(j.level) && j.months_exp >= 12 && el('p', 's warn', `Tin ghi ${LEVEL[j.level]} nhưng đòi ${exp(j.months_exp)}`),
-    track, fitBox(j), ...j.sections.map(s => partEl(s, many)), el('div', '', btn('link wide', go, 'Xem tin gốc'), j.posted && el('p', 's muted', `Đăng ${ago(j.posted)}`))))
+    track, ...(j.ai ? aiEls(j) : []), fitBox(j), ...(j.ai ? [el('details', 'box', el('summary', '', 'Mô tả gốc'), ...j.sections.map(([k, lines]) => el('div', '', el('h2', '', PART[k]), el('ul', '', ...lines.map(t => el('li', '', el('span', '', t)))))))] : j.sections.map(s => partEl(s, many))), el('div', '', btn('link wide', go, 'Xem tin gốc'), j.posted && el('p', 's muted', `Đăng ${ago(j.posted)}`))))
   $('detail').lastChild.lastChild.style.textAlign = 'center'
   hideToast()
   $('dlg').style.transform = ''
