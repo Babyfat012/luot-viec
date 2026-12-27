@@ -1,0 +1,13 @@
+# Ổ đĩa chung cho app và ETL: jobs.db và user.db.
+# RWO nghĩa là một NODE được gắn, không phải một pod. Ổ của kind nằm trên một node,
+# nên K8s tự xếp mọi pod dùng ổ này về đúng node đó. SQLite cũng cần như vậy.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+  namespace: luot-viec
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi

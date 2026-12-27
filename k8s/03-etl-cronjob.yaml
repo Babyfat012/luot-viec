@@ -1,0 +1,49 @@
+# Thay cho Airflow: 6:00 mỗi sáng mở 1 pod, tải -> làm sạch -> gộp, xong thì tắt.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etl
+  namespace: luot-viec
+spec:
+  suspend: true                 # ĐANG TẮT để không tải trùng với Airflow trên laptop. Đổi thành false khi tắt Airflow
+  schedule: "0 6 * * *"
+  timeZone: Asia/Ho_Chi_Minh
+  concurrencyPolicy: Forbid     # lượt trước chưa xong thì không mở lượt mới
+  startingDeadlineSeconds: 21600  # VM tắt lúc 6:00 thì chạy bù trong vòng 6 tiếng
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0           # không tự thử lại: nguồn vừa chặn thì để yên tới hôm sau
+      activeDeadlineSeconds: 21600
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            fsGroup: 1000
+          containers:
+            - name: etl
+              image: phattl102/luot-viec:CHUA-CO
+              command: ["sh", "-c"]
+              args:
+                - |
+                  # 4 nguồn tải cùng lúc. Một nguồn lỗi thì tin nguồn khác vẫn vào app, cuối cùng Job mới báo đỏ
+                  python3 -m etl extract --sites itviec --limit 50 & a=$!
+                  python3 -m etl extract --sites ats --limit 3000 & b=$!
+                  python3 -m etl extract --sites vietnamworks --limit 3000 & c=$!
+                  python3 -m etl extract --sites jobsgo --limit 3000 & d=$!
+                  loi=0
+                  for p in $a $b $c $d; do wait $p || loi=1; done
+                  python3 -m etl transform && python3 -m etl load && python3 -m etl report || exit 1
+                  exit $loi
+              resources:
+                requests: { cpu: 200m, memory: 512Mi }
+                limits: { memory: 1536Mi }
+              volumeMounts:
+                - name: data
+                  mountPath: /srv/data
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: data

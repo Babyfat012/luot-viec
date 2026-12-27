@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: luot-viec
+spec:
+  replicas: 1             # user.db là một file SQLite, chỉ chạy 1 pod
+  strategy:
+    type: Recreate        # tắt pod cũ rồi mới mở pod mới, để không có 2 pod cùng ghi user.db
+  selector:
+    matchLabels:
+      app: luot-viec
+  template:
+    metadata:
+      labels:
+        app: luot-viec
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 1000
+      containers:
+        - name: app
+          image: phattl102/luot-viec:CHUA-CO
+          # App chưa có đăng nhập nên chỉ nghe 127.0.0.1 trong pod. Vì vậy chưa có Service:
+          # chỉ vào được bằng kubectl port-forward. Probe cũng phải chạy bên trong pod (exec).
+          readinessProbe:
+            exec:
+              command: ["python3", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/manifest.json', timeout=4)"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["python3", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/manifest.json', timeout=9)"]
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 256Mi }
+            limits: { memory: 768Mi }
+          volumeMounts:
+            - name: data
+              mountPath: /srv/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data
