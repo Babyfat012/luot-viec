@@ -18,7 +18,7 @@
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 [hidden] { display: none !important }
 html { background: var(--bg) }
-body { background: var(--bg); color: var(--text); font: 16px/24px "Be Vietnam Pro", sans-serif; height: 100dvh; max-width: 480px; margin: auto; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none }
+body { background: var(--bg); color: var(--text); font: 16px/24px "Be Vietnam Pro", sans-serif; position: fixed; inset: 0; max-width: 480px; margin: auto; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: none }
 h1, .h1 { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.3px; overflow-wrap: anywhere }
 h2, .b { font-size: 16px; line-height: 24px; font-weight: 700 }
 small, .s { font-size: 14px; line-height: 20px; font-weight: 500 }
@@ -44,7 +44,7 @@ header { display: flex; align-items: center; gap: 12px; padding: 8px 24px; min-h
 header.feed h1 { font-size: 16px; font-weight: 600; letter-spacing: 0 }
 header button { background: none; padding: 0; width: 44px; min-height: 44px; margin-right: -10px }
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative }
-nav { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 12px calc(6px + var(--safe)) }
+nav { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 12px calc(16px + var(--safe)) }
 nav button { background: none; flex-direction: column; gap: 2px; padding: 4px; font-size: 14px; line-height: 20px; color: var(--muted) } nav [aria-current] { color: var(--deep) }
 
 /* Lướt */
